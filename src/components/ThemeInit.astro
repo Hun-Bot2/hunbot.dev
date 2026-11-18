@@ -1,0 +1,20 @@
+<meta name="theme-color" content="#f2f0e9" />
+<script is:inline>
+	const THEME_STORAGE_KEY = 'neural-blog-theme';
+
+	function resolveInitialTheme() {
+		try {
+			return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+		} catch {
+			return 'light';
+		}
+	}
+
+	function applyDocumentTheme(theme) {
+		const isDark = theme === 'dark';
+		document.documentElement.classList.toggle('dark', isDark);
+		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#282828' : '#f2f0e9');
+	}
+
+	applyDocumentTheme(resolveInitialTheme());
+</script>

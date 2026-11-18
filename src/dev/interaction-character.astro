@@ -1,0 +1,212 @@
+---
+import BlogFilterBar from '../components/blog/BlogFilterBar.astro';
+import FloatingLanguagePicker from '../components/FloatingLanguagePicker.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import ThemeInit from '../components/ThemeInit.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/prose.css';
+
+export const prerender = false;
+const posts = [
+ { title: '필요한 만큼의 지침', category: 'development' },
+ { title: '읽는 중에 발견한 연결', category: 'reading' },
+];
+const groups = [{
+ facet: 'category',
+ label: '글 종류',
+ options: [{ value: 'development', label: '개발', count: 1 }, { value: 'reading', label: '읽을거리', count: 1 }],
+}];
+---
+<!doctype html>
+<html lang="ko">
+ <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <ThemeInit />
+  <title>캐릭터 인터랙션 시안</title>
+ </head>
+ <body>
+  <main class="page-frame character-preview">
+   <p><a href="/__drafts/">← 로컬 미리보기</a></p>
+   <h1>캐릭터 인터랙션 시안</h1>
+   <p>필터, 목차, 지구본을 열어 보세요. 지구본에서는 언어 선택에 따라 인사가 바뀝니다.</p>
+   <BlogFilterBar lang="ko" groups={groups} storageKey="hunbot-draft-character-filter" totalCount={posts.length} />
+   <FloatingLanguagePicker />
+   <TableOfContents lang="ko" />
+   <article class="prose">
+    <h2 id="preview-list">글 목록</h2>
+    <ul data-blog-posts>
+     {posts.map(post => <li data-post-card data-post-category={post.category}>{post.title}</li>)}
+    </ul>
+    <h2 id="preview-language">언어 선택</h2>
+    <p>영어와 일본어를 선택해 말풍선을 확인할 수 있습니다. 이 시안은 같은 페이지에서 반응을 보여줍니다.</p>
+   </article>
+  </main>
+
+  <div id="panel-character" hidden>
+   <button type="button" class="character-art" aria-label="로봇 반응 보기">
+    <svg viewBox="0 0 48 36" width="48" height="36" aria-hidden="true">
+     <path d="M24 10V5" stroke="var(--ink)" stroke-width="1.6" />
+     <circle cx="24" cy="3.5" r="2.2" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.4" />
+     <path d="M9 16H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h3m30-8h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6" />
+     <rect x="8" y="10" width="32" height="21" rx="6" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.6" />
+     <rect x="12" y="14" width="24" height="13" rx="4" fill="var(--ink)" />
+     <path d="M18 19v2m12-2v2m-8 1.5q2 2 4 0" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round" />
+     <rect x="11" y="28" width="8" height="6" rx="2.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" />
+     <rect x="29" y="28" width="8" height="6" rx="2.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" />
+    </svg>
+   </button>
+   <span id="character-greeting" hidden aria-hidden="true"></span>
+  </div>
+  <script is:inline src="/scripts/blog-filters.js" defer></script>
+ </body>
+</html>
+
+<script>
+ const character = document.getElementById('panel-character');
+ const robot = character?.querySelector('button');
+ const greeting = document.getElementById('character-greeting');
+ const controls = [
+  document.getElementById('blog-filter-trigger'),
+  document.getElementById('toc-trigger'),
+  document.getElementById('floating-lang-toggle'),
+ ].flatMap(trigger => {
+  const panel = document.getElementById(trigger?.getAttribute('aria-controls') ?? '');
+  return trigger && panel ? [{ trigger, panel }] : [];
+ });
+ const languageMenu = document.getElementById('floating-lang-menu');
+ const greetings = { ko: '안녕!', en: 'Hello!', jp: 'こんにちは！' };
+ const languageTags = { ko: 'ko', en: 'en', jp: 'ja' };
+ type Language = keyof typeof greetings;
+ let selectedLanguage: Language = 'ko';
+ let previewLanguage = selectedLanguage;
+ let activeControl: (typeof controls)[number] | undefined;
+ let reactionTimer: number | undefined;
+
+ if (character && robot && greeting && languageMenu) {
+  const renderGreeting = () => {
+   const surprised = character.dataset.reaction === 'surprised';
+   greeting.hidden = character.dataset.reaction === 'away' || (!surprised && activeControl?.panel !== languageMenu);
+   greeting.textContent = surprised ? '앗!' : greetings[previewLanguage];
+   greeting.lang = surprised ? 'ko' : languageTags[previewLanguage];
+  };
+  const place = () => {
+   if (!activeControl) return;
+   const { trigger, panel } = activeControl;
+   const bounds = panel.getBoundingClientRect();
+   const triggerBounds = trigger.getBoundingClientRect();
+   const width = character.offsetWidth;
+   const height = character.offsetHeight;
+   const inset = 8;
+   const clamp = (left: number) => Math.max(inset, Math.min(left, window.innerWidth - width - inset));
+   const leftEdge = clamp(bounds.left + inset);
+   const rightEdge = clamp(bounds.right - width - inset);
+   let left = panel === languageMenu ? leftEdge : rightEdge;
+   // The filter slides in with a transform. Anchor to its resting layout edge.
+   const top = Math.max(inset, panel.offsetTop - height + 5);
+   const crossesTrigger = top < triggerBounds.bottom && top + height > triggerBounds.top;
+   const clearsTrigger = (x: number) => x + width + 4 <= triggerBounds.left || x >= triggerBounds.right + 4;
+   if (crossesTrigger && !clearsTrigger(left)) {
+    left = [leftEdge, rightEdge].find(clearsTrigger) ?? left;
+   }
+   character.toggleAttribute('data-bubble-right', left < 120 || (crossesTrigger && left >= triggerBounds.right));
+   character.style.left = `${left}px`;
+   character.style.top = `${top}px`;
+  };
+  const resetReaction = () => {
+   window.clearTimeout(reactionTimer);
+   delete character.dataset.reaction;
+   renderGreeting();
+  };
+  const react = () => {
+   if (!activeControl || character.dataset.reaction) return;
+   character.dataset.reaction = 'surprised';
+   renderGreeting();
+   reactionTimer = window.setTimeout(() => {
+    character.dataset.reaction = 'away';
+    renderGreeting();
+    reactionTimer = window.setTimeout(resetReaction, 3000);
+   }, 240);
+  };
+  robot.addEventListener('pointerenter', event => {
+   if (event.pointerType === 'mouse') react();
+  });
+  robot.addEventListener('click', event => {
+   event.stopPropagation();
+   react();
+  });
+  const observer = new MutationObserver(records => {
+   for (const { target, attributeName } of records) {
+    if (attributeName !== 'aria-expanded') continue;
+    const control = controls.find(({ trigger }) => trigger === target);
+    if (!control) continue;
+    if (control.trigger.getAttribute('aria-expanded') === 'true') {
+     activeControl = control;
+     previewLanguage = selectedLanguage;
+     resetReaction();
+     character.hidden = false;
+    } else if (activeControl === control) {
+     activeControl = undefined;
+     character.hidden = true;
+     resetReaction();
+    }
+   }
+   place();
+  });
+  for (const { trigger, panel } of controls) {
+   observer.observe(trigger, { attributeFilter: ['aria-expanded'] });
+   observer.observe(panel, { attributeFilter: ['style'] });
+  }
+  window.addEventListener('resize', place);
+
+  const options = [...languageMenu.querySelectorAll<HTMLAnchorElement>('[data-lang]')];
+  const checkmark = languageMenu.querySelector('svg');
+  for (const option of options) {
+   const lang = option.dataset.lang as Language;
+   if (!Object.hasOwn(greetings, lang)) continue;
+   if (lang === selectedLanguage) option.setAttribute('aria-current', 'true');
+   const preview = () => { previewLanguage = lang; renderGreeting(); };
+   const restore = () => { previewLanguage = selectedLanguage; renderGreeting(); };
+   option.addEventListener('pointerenter', preview);
+   option.addEventListener('pointerleave', restore);
+   option.addEventListener('focus', preview);
+   option.addEventListener('blur', restore);
+   option.addEventListener('click', event => {
+    event.preventDefault();
+    selectedLanguage = lang;
+    for (const other of options) {
+     other.classList.toggle('flp-option--active', other === option);
+     if (other === option) other.setAttribute('aria-current', 'true');
+     else other.removeAttribute('aria-current');
+    }
+    if (checkmark) option.append(checkmark);
+    preview();
+   });
+  }
+ }
+</script>
+
+<style>
+ .character-preview { padding-block: 9rem 4rem; }
+ .character-preview h1 { margin-block: .75rem; font: 600 clamp(1.7rem, 4vw, 2.375rem)/1.18 var(--font-serif); }
+ .character-preview article { margin-top: 4rem; }
+ .character-preview :global(#toc-trigger) { top: 18rem; }
+ #panel-character { position: fixed; z-index: 96; width: 48px; height: 36px; pointer-events: none; }
+ #panel-character[hidden], #character-greeting[hidden] { display: none; }
+ .character-art { display: block; width: 100%; height: 100%; padding: 0; line-height: 0; cursor: pointer; pointer-events: auto; }
+ .character-art:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ .character-art svg { transform-origin: 50% 90%; }
+ #panel-character:not([hidden]) .character-art svg { animation: character-perch var(--dur-3) var(--ease-out); }
+ #panel-character[data-reaction="away"] .character-art svg { visibility: hidden; animation: none; }
+ #character-greeting { position: absolute; top: 0; right: calc(100% + 4px); padding: 3px 8px; border: 1px solid var(--rule-strong); border-radius: 1rem; background: var(--paper); color: var(--ink); font: .75rem/1.4 var(--font-sans); white-space: nowrap; }
+ #panel-character[data-bubble-right] #character-greeting { right: auto; left: calc(100% + 4px); }
+ @keyframes character-perch {
+  from { transform: translateY(-4px) rotate(-7deg); opacity: .65; }
+  55% { transform: translateY(0) rotate(3deg); }
+ }
+ @media (prefers-reduced-motion: reduce) {
+  #panel-character:not([hidden]) .character-art svg { animation: none; }
+ }
+</style>
