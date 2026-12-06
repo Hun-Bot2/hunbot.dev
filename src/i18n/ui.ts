@@ -7,6 +7,10 @@ export const languages = {
 export const defaultLang = 'ko' as const;
 export type UILanguage = keyof typeof languages;
 
+export function getDocumentLanguage(lang: UILanguage) {
+  return lang === 'jp' ? 'ja' : lang;
+}
+
 export const ui = {
   ko: {
     'nav.home': '홈',

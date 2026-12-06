@@ -11,7 +11,7 @@ import Header from '../../components/Header.astro';
 import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
 import AreaTabs from '../../components/library/AreaTabs.astro';
 import ResourceCard from '../../components/library/ResourceCard.astro';
-import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../i18n/ui';
 import { getAreaTabs } from '../../utils/library-area-tabs';
 import { getLibraryViewData } from '../../utils/library-views';
 import '../../styles/lists.css';
@@ -34,7 +34,7 @@ const tabs = getAreaTabs(items, lang);
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} lang={lang} />
 		<meta data-pagefind-meta="title[content]" content={t('library.title')} />

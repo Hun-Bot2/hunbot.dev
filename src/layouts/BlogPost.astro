@@ -15,7 +15,7 @@ import FeedbackBox from '../components/FeedbackBox.astro';
 import LanguageSuggestion from '../components/LanguageSuggestion.astro';
 import ViewCounter from '../components/ViewCounter.astro';
 import { SITE_TITLE, AUTHOR, AUTHOR_EMAIL, SOCIAL_LINKS } from '../consts';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { normalizeCategory } from '../utils/blog';
 import { getBlogSlugFromId, getBlogUrlFromId } from '../utils/blog-routing';
 import { blogHeroImageSizes, getResponsivePublicImage } from '../utils/responsive-public-images';
@@ -113,7 +113,7 @@ const schema = {
 };
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead
 			title={title}
@@ -173,7 +173,7 @@ const schema = {
 								{translations.map((translation) => (
 									<>
 										{' '}
-										<a href={translation.url} hreflang={translation.code === 'jp' ? 'ja' : translation.code}>{translation.code.toUpperCase()}</a>
+										<a href={translation.url} hreflang={getDocumentLanguage(translation.code)}>{translation.code.toUpperCase()}</a>
 									</>
 								))}
 							</span>

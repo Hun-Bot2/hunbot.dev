@@ -11,7 +11,7 @@ import Header from '../../../components/Header.astro';
 import FloatingLanguagePicker from '../../../components/FloatingLanguagePicker.astro';
 import LibraryIcon from '../../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../../components/library/LibraryPageStyles.astro';
-import { useTranslations, type UILanguage } from '../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
 import { decks } from '../../../data/decks';
 import { getAspectRatioValue, type DeckMeta } from '../../../lib/decks/validateDeckMeta';
 import { getAllPosts } from '../../../utils/blog';
@@ -101,7 +101,7 @@ const deckGroups = [
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} lang={lang} />
 		<LibraryPageStyles />

@@ -22,7 +22,7 @@ import Backlinks from '../components/Backlinks.astro';
 import LinkPreview from '../components/LinkPreview.astro';
 import type { Backlink } from '../utils/backlinks';
 import ExplainerEyebrow from '../components/library/ExplainerEyebrow.astro';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { formatPostDate } from '../utils/display';
 import Stamp from '../components/library/Stamp.astro';
 import { getExplainerUrl, getExplainersIndexUrl } from '../utils/explainers';
@@ -48,7 +48,7 @@ const contentLang = explainer.canonicalLanguage;
 // one canonical URL.
 const isCanonicalLanguage = lang === contentLang;
 const canonicalURL = new URL(getExplainerUrl(contentLang, explainer.id), Astro.site);
-const contentLangAttr = isCanonicalLanguage ? undefined : contentLang;
+const contentLangAttr = isCanonicalLanguage ? undefined : getDocumentLanguage(contentLang);
 const headingId = 'explainer-title';
 const reviewedAt = explainer.review.reviewedAt ? new Date(explainer.review.reviewedAt) : undefined;
 const sourceKindLabel = tk(`explainer.source.kind.${explainer.source.kind}`);
@@ -59,7 +59,7 @@ const claims = explainer.claims ?? [];
 const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverified' } as const;
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead
 			title={`${explainer.title} - Hun-Bot Blog`}

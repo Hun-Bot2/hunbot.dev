@@ -1,5 +1,6 @@
 ---
 import { readDraftSources } from './draft-sources';
+import { getDocumentLanguage } from '../i18n/ui';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/prose.css';
@@ -15,7 +16,7 @@ const { editorial, heroImage, series, seriesOrder } = post.data;
 const lang = post.locale;
 const usableSeries = series === 'series 이름' || series === 'series name' ? undefined : series;
 ---
-<html lang={lang === 'jp' ? 'ja' : lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />

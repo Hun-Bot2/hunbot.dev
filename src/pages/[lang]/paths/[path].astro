@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 import { getAllPosts } from '../../../utils/blog';
 import { decks, getDeckById } from '../../../data/decks';
 import { learningPaths } from '../../../data/learningPaths';
-import { useTranslations, type UILanguage } from '../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
 import {
 	getLearningPathUrl,
 	getLocalizedPathText,
@@ -70,7 +70,7 @@ const languageLabels: Record<string, string> = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={`${pageTitle} - Hun-Bot Blog`} description={description} lang={lang} />
 		<LibraryPageStyles />

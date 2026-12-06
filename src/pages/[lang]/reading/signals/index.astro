@@ -15,7 +15,7 @@ import LibraryFilterBar from '../../../../components/library/LibraryFilterBar.as
 import SectionTabs from '../../../../components/SectionTabs.astro';
 import SignalRow from '../../../../components/library/SignalRow.astro';
 import { getCollection } from 'astro:content';
-import { useTranslations, type UILanguage } from '../../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../../i18n/ui';
 import { getReadingViewData } from '../../../../utils/reading-views';
 import { getPublishedSignals, getSignalLineage, getSignalSlug, getSignalsUrl, groupSignalsByDay, signalVerdicts } from '../../../../utils/signals';
 import '../../../../styles/lists.css';
@@ -55,7 +55,7 @@ const dayLabel = (day: string) => day.replaceAll('-', '.');
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} canonicalURL={canonicalURL.href} lang={lang} availableLangs={['ko']} />
 		{!isCanonical && <meta name="robots" content="noindex, follow" />}

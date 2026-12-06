@@ -58,7 +58,7 @@ html:lang(ko) .article-lead {
 
 /* CJK characters are about twice as wide as the "0" that ch measures. */
 html:lang(ko) .article-lead,
-html:lang(jp) .article-lead {
+html:lang(ja) .article-lead {
 	max-width: 100%;
 }
 

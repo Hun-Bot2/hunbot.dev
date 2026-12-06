@@ -31,13 +31,13 @@ npm run perf:budget
 - generated HTML file count when build output exists
 - Pagefind output size when build output exists
 
-The script fails only on private-looking file extensions in `public/`, such as `.env`, `.key`, `.pem`, `.p12`, and `.pfx`.
+The script fails on private-looking file extensions in `public/` (`.env`, `.key`, `.pem`, `.p12`, `.pfx`). Images in `public/images/` also have a combined ceiling of 19,200,000 bytes and a per-file cap of 600 KiB. The two existing exceptions listed in the script apply to the per-file cap. Optimize or resize additions that exceed either image budget. [Budget checks](../../scripts/validate-performance-budget.mjs)
 
 ## Current Warning Thresholds
 
-- Image warning: 500 KB
-- Generic public asset warning: 5 MB
-- Pagefind output warning: 8 MB
+- Image warning: 500 KiB
+- Generic public asset warning: 5 MiB
+- Pagefind output warning: 8 MiB
 
 These are review prompts, not strict deployment blockers.
 

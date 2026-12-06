@@ -96,8 +96,7 @@ html.dark {
 	color-scheme: dark;
 }
 
-/* The blog uses the non-standard code `jp` as its Japanese lang value. */
-html:lang(jp) {
+html:lang(ja) {
 	--font-serif: "Newsreader", "Noto Serif JP", "Noto Serif KR", serif;
 	--font-sans: "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
 }

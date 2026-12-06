@@ -11,7 +11,7 @@ import GiscusComments from '../components/GiscusComments.astro';
 import ViewCounter from '../components/ViewCounter.astro';
 import { AUTHOR, AUTHOR_EMAIL, SITE_TITLE, SOCIAL_LINKS } from '../consts';
 import { getReviewTopicsForTags } from '../data/reviewTopics';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { formatPaperAuthors } from '../utils/academic-review-routing';
 import '../styles/prose.css';
 import '../styles/academic-review.css';
@@ -83,7 +83,7 @@ const schema = {
 };
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead
 			title={`${title} | Academic Review`}

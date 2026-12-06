@@ -6,7 +6,7 @@ import BlogFilterBar from '../../../components/blog/BlogFilterBar.astro';
 import PostRow from '../../../components/blog/PostRow.astro';
 import '../../../styles/lists.css';
 import '../../../styles/entry-list.css';
-import { useTranslations, type UILanguage } from '../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
 import {
 	getAllPosts,
 	getMultiPostSeries,
@@ -70,7 +70,7 @@ const postsByYear = posts.reduce((groups, post) => {
 ---
 
 <!doctype html>
-<html lang={currentLang}>
+<html lang={getDocumentLanguage(currentLang)}>
 	<head>
 		<BaseHead title={t('nav.blog')} description={t('blog.all-posts')} lang={currentLang} />
 	</head>

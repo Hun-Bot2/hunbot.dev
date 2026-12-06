@@ -10,7 +10,7 @@ import Header from '../../../../components/Header.astro';
 import FloatingLanguagePicker from '../../../../components/FloatingLanguagePicker.astro';
 import SectionTabs from '../../../../components/SectionTabs.astro';
 import { getCollection } from 'astro:content';
-import { useTranslations, type UILanguage } from '../../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../../i18n/ui';
 import { getReadingViewData } from '../../../../utils/reading-views';
 import { formatWeekRange, getPublishedWeeklyNotes, getSignalsForWeek, getWeeklyIndexUrl, getWeeklyRssUrl, getWeeklyUrl } from '../../../../utils/weekly';
 import '../../../../styles/lists.css';
@@ -39,7 +39,7 @@ const issues = view.weeklyNotes.map((note) => ({
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} canonicalURL={canonicalURL.href} lang={lang} availableLangs={['ko']} />
 		<link rel="alternate" type="application/rss+xml" title={`${t('weekly.title')} (RSS)`} href={rssURL.href} />

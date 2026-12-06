@@ -6,7 +6,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
 import KnowledgeGraph from '../../components/explore/KnowledgeGraph.astro';
-import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../i18n/ui';
 import { getPublicArtifactSet } from '../../utils/artifacts/load';
 import { formatArtifactDate, resolveHref, resolveText } from '../../utils/graph/display';
 
@@ -80,7 +80,7 @@ const title = `${tt('nav.explore')} - Hun-Bot Blog`;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={tt('explore.meta.description')} lang={lang} />
 	</head>

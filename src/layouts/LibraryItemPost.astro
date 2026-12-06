@@ -22,7 +22,7 @@ import ProvenanceBadge from '../components/library/ProvenanceBadge.astro';
 import { getLibraryArea } from '../data/libraryAreas';
 import { getMonogram } from '../utils/library-area-tabs';
 import { getResponsivePublicImage } from '../utils/responsive-public-images';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { formatPostDate } from '../utils/display';
 import { getItemUrl } from '../utils/item-notes';
 import { getLibraryKindLabel, getLibraryTopicLabel } from '../utils/library-labels';
@@ -76,7 +76,7 @@ const sourceLabel = (source: string) => {
 };
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={`${title} - Hun-Bot Blog`} description={metaDescription} canonicalURL={canonicalURL.href} lang={lang} availableLangs={['ko']} />
 		{!indexable && <meta name="robots" content="noindex, follow" />}

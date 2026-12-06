@@ -6,7 +6,7 @@ import LibraryIcon from '../../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../../components/library/LibraryPageStyles.astro';
 import PickCard from '../../../components/library/PickCard.astro';
 import { getCollection } from 'astro:content';
-import { useTranslations, type UILanguage } from '../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
 import { librarySections as pickLibrarySections, isLibrarySectionSlug } from '../../../data/librarySections';
 import { pickTiers } from '../../../data/libraryPolicy';
 import { computePickTier, getPickSectionCounts, type PopularitySnapshot } from '../../../utils/picks';
@@ -65,7 +65,7 @@ const chipAllLabel = t('library.chip.all').replace('{count}', String(totalPickCo
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} lang={lang} />
 		<LibraryPageStyles />

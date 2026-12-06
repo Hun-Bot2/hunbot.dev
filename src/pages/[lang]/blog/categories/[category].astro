@@ -4,7 +4,7 @@ import Header from '../../../../components/Header.astro';
 import PostListCard from '../../../../components/blog/PostListCard.astro';
 import '../../../../styles/lists.css';
 import FloatingLanguagePicker from '../../../../components/FloatingLanguagePicker.astro';
-import { useTranslations, type UILanguage } from '../../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../../i18n/ui';
 import { getBlogLanguageFromId } from '../../../../utils/blog-routing';
 import { getAllPosts, filterPostsByLanguage, getCategoryKey, sortPostsByDateDesc } from '../../../../utils/blog';
 
@@ -51,7 +51,7 @@ const categoryDescription = `${t('blog.categories-title')}: ${categoryValue}`;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(currentLang)}>
     <head>
         <BaseHead
             title={categoryName}

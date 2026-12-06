@@ -50,11 +50,11 @@ The Library's 분야 (design, code, AI engineering, data visualization, learning
 
 | Role | Font | Size |
 |---|---|---|
-| Article title (h1) | serif 400, line-height 1.2, letter-spacing -0.015em, `text-wrap: balance` (`keep-all` for ko) | `clamp(2rem, 1.4rem + 2.6vw, 3rem)`; its minimum stays above the `.prose h2` maximum |
+| Article title (h1) | serif 400, line-height 1.3, letter-spacing -0.015em, natural wrapping (`keep-all` for ko) | `clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem)` |
 | Section heading (`.column-heading h2`) | serif 400 | 28px |
 | List/card title | serif 400 | 19-23px |
-| Lead paragraph (`.article-lead`) | serif, max 40ch (30em for ko/jp) | `clamp(1.0625rem, 0.95rem + 0.6vw, 1.3rem)`, `--secondary` |
-| Prose body | sans (Noto Sans KR/JP; Noto Sans for en) | 17px / 1.85 (ko, jp), 18px / 1.8 (en) |
+| Lead paragraph (`.article-lead`) | serif, wraps within the header | `clamp(1.0625rem, 0.95rem + 0.6vw, 1.3rem)`, `--secondary` |
+| Prose body | sans (Noto Sans KR/JP; Noto Sans for en) | 17px / 1.85 (ko, jp), 18px / 1.8 (en). Top-level blog paragraphs use line-height 2. |
 | Eyebrow, meta, chips | mono (IBM Plex Mono), uppercase, 0.09em tracking | **min 11px** |
 | Secondary description | sans | **min 13px** |
 
@@ -64,10 +64,9 @@ The Library's 분야 (design, code, AI engineering, data visualization, learning
 
 ## Article Reading Layout
 
-- Header (breadcrumb, eyebrow, title, lead, meta, tags) and body share one container, the `.page-frame` width (`--content-max`, 980px) and one left edge. Never centre a narrower column under a wider header.
-- Text blocks (`p`, lists, `blockquote`, headings, `hr`, footnotes), the series nav and the feedback box are capped at `--prose-measure` (46rem, about 43em at the 17px body size). Everything else in `.prose` (code `pre`, tables, figures and image-only paragraphs, KaTeX display, embeds, review components) may use the full container width, never past the viewport. `pre`, tables and KaTeX scroll inside themselves on phones; the page itself never scrolls horizontally at 375px.
-- Header bottom padding is 1rem and the gap to the body 1.5rem; keep it tight so the title block flows into the text.
-- Posts (`BlogPost.astro`) and academic reviews (`AcademicReviewPost.astro`) share this shell through `prose.css`; change both together.
+- `BlogPost.astro` uses a `.page-frame` header and a separate body grid in `editorial.css`. The reading sidebar shares the grid on wide screens and sits below the article at 1100px or less. The header and paragraph may have different left edges.
+- Direct children of blog `.prose` and the series navigation are centered at up to 680px. `.editorial-wide` can use the reading column's full width. Keep code, tables and wide diagrams within their own scroll area so the article page fits the viewport.
+- `prose.css` owns the shared header and content styling for blog posts and academic reviews. `editorial.css` owns the blog and draft grid and reading width. Check both consumers when changing a shared selector.
 
 ## Motion And Hover
 

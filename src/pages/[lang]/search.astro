@@ -3,7 +3,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
 import '../../styles/lists.css';
-import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../i18n/ui';
 
 export function getStaticPaths() {
 	return [
@@ -33,7 +33,7 @@ const pagefindTranslations = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} lang={lang} />
 		<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />

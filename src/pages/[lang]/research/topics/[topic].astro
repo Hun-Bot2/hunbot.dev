@@ -6,7 +6,7 @@ import LibraryIcon from '../../../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../../../components/library/LibraryPageStyles.astro';
 import PaperRow from '../../../../components/research/PaperRow.astro';
 import { getCollection } from 'astro:content';
-import { useTranslations, type UILanguage } from '../../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../../i18n/ui';
 import { getAllPosts } from '../../../../utils/blog';
 import { getBlogUrlFromPost } from '../../../../utils/blog-routing';
 import {
@@ -68,7 +68,7 @@ function getRowProps(paper: (typeof papers)[number]) {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={topicDescription} lang={lang} />
 		<LibraryPageStyles />
