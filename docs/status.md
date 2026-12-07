@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 기준선과 구현 범위 · P0 | 로컬 검증 완료 | 커밋과 작업 트리의 기존 실패를 구분하고 현행 UI·미디어 예산 문서를 갱신했다. [P0 실행 기록](plans/2026-12-05-blog-engineering-improvement-proposal.md#p0-실행-기록) |
 | 일본어 문서 언어 · P1 | 구현·로컬 검증 완료 | 일본어 HTML은 `ja`, 경로와 필터는 `jp`를 사용한다. 일본어 검색 결과를 확인했다. [P1 구현 기록](plans/2026-12-05-blog-engineering-improvement-proposal.md#p1-구현-기록) |
-| 제목·본문 폭 · P1 | 브라우저 기준선 확보, 시안 선택 전 | 실제 웹폰트에서 제목 위계와 언어별 본문 폭 시안을 제시한다. [대표 글 조사](plans/2026-12-05-blog-engineering-improvement-proposal.md#2-current-state-audit) |
-| ERD와 넓은 그림 | 모바일 재현, 표현 선택 전 | 같은 글에서 원본 상세 접근과 넓은 배치를 보여주고 저자의 선택을 받는다. [디자인 제안](plans/2026-12-05-blog-engineering-improvement-proposal.md#6-design--editorial-system) |
+| 제목·본문 폭 · P1 | 넓은 본문과 문서 세로 스크롤 적용 | B안 제목 위계를 유지하고 한국어·일본어 최대 760px, 영어 최대 720px를 적용했다. [본문 읽기 결정](plans/2026-12-05-blog-engineering-improvement-proposal.md#본문-읽기-결정) |
+| ERD와 넓은 그림 · P2 | B안 적용·로컬 검증 완료 | 영어 Chat System에 `WideFigure`와 원본 링크를 적용했다. Chromium에서 1440px 뷰포트의 그림·본문은 864·720px, 375px 뷰포트에서는 둘 다 343px였다. 가로 넘침 없이 표시되고 키보드로 원본을 열어 돌아올 수 있었다. `blog:validate`와 격리 빌드 통과. [디자인 제안](plans/2026-12-05-blog-engineering-improvement-proposal.md#6-design--editorial-system) |
 | 변경과 인수인계 | 공용 작업 절차 작성 | 여러 세션에 걸친 첫 구현에서 완료 조건, 선택과 검증 증거를 기존 작업 기록에 남긴다. [작업 절차](ops/change-workflow.md) |
 | 이메일 운영 보고 | 주간 합본과 배포 실패 별도 알림 선택, 설계 작성 | 계정 연결 전에 합성 데이터로 미리보기한다. 실행 환경, 조회 권한, 수신자와 발송 비용은 설정 전에 확정한다. [보고 설계](plans/2026-12-05-blog-reporting-agent.md) |

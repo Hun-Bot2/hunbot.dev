@@ -256,6 +256,11 @@ html:lang(en) .prose {
 	margin: 0 0 1.25em;
 }
 
+.prose :is(p, li) span[lang]:lang(en) {
+	hyphens: auto;
+	hyphenate-limit-chars: 6 3 3;
+}
+
 /* A paragraph introducing a list sits close to it (2026-10-03). */
 .prose p:has(+ ul),
 .prose p:has(+ ol) {

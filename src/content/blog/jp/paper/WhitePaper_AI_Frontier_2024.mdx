@@ -42,9 +42,9 @@ Advanced AI Agentの核心はLLM/LMM単体ではなく、そのモデルを取�
 
 最大の変化は **Prompt EngineeringからContext Engineeringへの移行** である。2025年にarXivで公開された *A Survey of Context Engineering for Large Language Models* は、Context Engineeringを単なるプロンプト設計ではなく、LLM推論時に提供される情報payloadを体系的に最適化する分野として定義する。このsurveyはContext Engineeringを **context retrieval/generation, context processing, context management** に分け、RAG、memory system、tool-integrated reasoning、multi-agent systemと結びつけている。([arXiv][1])
 
-二つ目の変化は **MCPとA2Aの登場** である。MCPは、AIアプリケーションがファイル、データベース、検索エンジン、計算機、ワークフローのような外部システムへ接続できるようにするオープン標準として説明される。公式ドキュメントはMCPを「AI applicationsをexternal systemsに接続するopen-source standard」と定義している。([Model Context Protocol][2]) 2025年6月のMCP specificationは、MCPをLLMアプリケーションと外部データソース・ツールを統合するopen protocolとして整理している。([Model Context Protocol][3])
+二つ目の変化は **MCPとA2Aの登場** である。MCPは、AIアプリケーションがファイル、データベース、検索エンジン、計算機、ワークフローのような外部システムへ接続できるようにするオープン標準として説明される。公式ドキュメントはMCPを「<span lang="en">AI appli<wbr />cations</span>をexternal systemsに接続するopen-source standard」と定義している。([Model Context Protocol][2]) 2025年6月のMCP specificationは、MCPをLLMアプリケーションと外部データソース・ツールを統合するopen protocolとして整理している。([Model Context Protocol][3])
 
-A2AはMCPとは異なる層の標準である。MCPが **agent-to-tool / model-to-context** 接続だとすれば、A2Aは **agent-to-agent** 接続である。公式A2A文書は、A2Aを異なるフレームワークやベンダーで作られたAI Agentが安全に通信し協業するためのopen standardと説明し、Googleが開発した後にLinux Foundationへ寄贈されたと説明する。([A2A Protocol][4]) Googleの発表も、A2AがMCPを補完し、大規模multi-agent systemの配備問題を解くためのプロトコルだと述べている。([Google Developers Blog][5])
+A2AはMCPとは異なる層の標準である。MCPが **agent-to-tool / model-to-context** 接続だとすれば、A2Aは **agent-to-agent** 接続である。公式A2A文書は、A2Aを異なるフレームワークやベンダーで作られたAI Agentが安全に通信し協業するためのopen standardと説明し、Googleが開発した後に<span lang="en">Linux Foun<wbr />dation</span>へ寄贈されたと説明する。([A2A Protocol][4]) Googleの発表も、A2AがMCPを補完し、大規模multi-agent systemの配備問題を解くためのプロトコルだと述べている。([Google Developers Blog][5])
 
 三つ目の変化は **agent開発インフラのプロダクト化** である。2025年、OpenAIはResponses APIをagentic applicationのためのAPI primitiveと説明し、web search、file search、computer useのようなbuilt-in toolsを一つのAPIフローで組み合わせられるようにしたと発表した。([OpenAI][6]) その後、2025年にはremote MCP server対応、Code Interpreter、file search改善、background mode、reasoning summaries、encrypted reasoning itemsなどが追加された。([OpenAI][7]) 2026年にはAgents SDKがファイル検査、コマンド実行、コード編集、long-horizon task、sandbox executionを支援する方向へ拡張された。([OpenAI][8])
 

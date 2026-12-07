@@ -6,11 +6,11 @@
 
 ## 1. Executive Summary
 
-이번 개편은 **일반 글의 읽기 배치와 일부 콘텐츠의 적응형 읽기 구조**를 함께 다룬다. 제목 위계, 다국어 읽기 폭, 그림의 상세 확인은 두 모드의 공통 기반이다. 일반 기술 글·에세이는 세로 스크롤을 유지한다. 적응형 논문 리뷰·학습 자료·HTML 프레젠테이션에서는 충분히 넓으면 가로 절 탐색을, 좁거나 확대하면 세로 읽기를 기본으로 제공한다. 독자가 선택하면 모바일과 데스크톱에서 현재 절을 전체 화면으로 열고 같은 본문·앵커를 탐색한다. 네이티브 전체 화면을 사용할 수 없거나 확대를 보장하기 어려운 환경에서는 화면 맞춤 오버레이를 제공한다. 기존 MDX 작성·공개 흐름, Astro 5의 정적 렌더링, Vercel과 언어별 URL을 활용한다.
+이번 개편은 **넓고 읽기 쉬운 단일 열과 문서 전체 세로 스크롤**을 블로그 글의 기본으로 삼는다. 기술 글, 에세이, 논문 리뷰, 학습 자료가 같은 읽기 흐름을 사용한다. 외부 슬라이드나 별도로 작성한 HTML 프레젠테이션의 페이지 탐색과 확대는 전용 뷰어가 맡는다. 기존 MDX 작성·공개 흐름, Astro 정적 렌더링, Vercel과 언어별 URL을 활용한다.
 
 - **브라우저에서 확인한 문제.** Astra는 제목이 두 번 나타나고 320px에서는 두 제목과 본문 절 제목의 활자 크기가 같다. 영어 Chat System의 2058px ERD는 375px 화면에서 343px로 줄어 필드명을 읽기 어렵다. 일본어 게시글의 실제 문서 언어는 `jp`로 출력된다.
 - **저장소에서 확인한 문제.** UI 문서가 설명하는 본문 배치와 현재 CSS가 다르다. 편집 절차는 미리보기와 공개 요건을 잘 안내하지만, 글의 주장·근거·그림을 어떻게 점검할지에 대한 공통 기준이 짧게라도 필요하다. 타입 검사와 브라우저 확인 범위도 CI의 검증 이름에서 드러나지 않는다.
-- **검토 순서.** 현재 변경의 검증 실패를 분리한 뒤, 같은 리뷰에서 두 읽기 모드와 행 길이·이미지 표현을 함께 비교한다. 저자가 시안과 페이지 경계를 선택하면 기존 문서와 컴포넌트에 반영한다. 반복해서 발생하는 객관적 결함부터 검증을 보강한다. [Adaptive Reading Architecture](#adaptive-reading-architecture)
+- **검토 순서.** 대표 글에서 제목 위계와 실제 행 길이를 확인하고, 넓은 그림의 상세 접근과 출처를 점검한다. 반복되는 객관적 결함부터 기존 검증을 보강한다. [본문 읽기와 프레젠테이션](#본문-읽기와-프레젠테이션)
 - **프레젠테이션 저작.** 정밀한 슬라이드는 전문 도구에서 제작하고, 블로그에서는 가져온 슬라이드와 MDX 설명·수식·인터랙션을 같은 읽기 흐름에 연결한다. 기존 데크를 활용해 이 흐름을 먼저 검증하고, 전용 편집기는 동일 과업에서 제작 품질과 편의성이 입증되거나 웹 저작에서 별도 가치가 입증될 때 재검토한다. [Presentation Authoring](#presentation-authoring--build-vs-adopt)
 
 ## 2. Current State Audit
@@ -88,10 +88,10 @@
 | **Improve** | 제목과 본문의 위계, 일본어 문서 언어, 언어별 행 길이, 작은·넓은 시각 자료의 선택과 상세 확인, 이미지 공간 예약을 보강한다. 일본어 언어 속성 변경은 CSS와 브라우저 스크립트의 소비자까지 확인한다. |
 | **Consolidate** | UI 지침의 폭·활자, 작성 가이드의 편집 절차, 컴포넌트의 Props, 운영 문서의 예산을 각각 기존 소유 위치에 둔다. 코드 맵과 기능 문서는 소유 파일에 연결한다. |
 | **Remove** | 활성 UI 지침의 980px 공통 정렬과 `--prose-measure` 설명, 성능 문서의 ‘민감 확장자에서만 실패’ 설명을 현재 계약에 맞게 교체한다. ‘초안 공개’ 등 해결된 과거 지적은 계획의 당시 기록으로 남기고 활성 체크리스트에서 뺀다. 미디어 ADR의 API 두 개 설명은 시점 표시나 현행 링크로 바로잡는다. |
-| **Introduce** | 같은 본문에서 적응형 읽기와 몰입 보기를 전환하는 계약, 외부 데크를 로컬에서 가져와 절에 연결하는 파일럿, 대표 글의 브라우저 확인 절차, 글 유형별 짧은 리뷰 방법을 도입한다. 먼저 기존 문서와 검증기를 확장한다. |
+| **Introduce** | 외부 데크 한 개의 가져오기 파일럿, 넓은 시각 자료의 표현 기준, 대표 글의 브라우저 확인 절차와 글 유형별 리뷰 방법을 검토한다. 먼저 기존 문서와 검증기를 확장한다. |
 | **Defer** | R2·미디어 Manifest·일반 글 WYSIWYG ADR 실행, 자체 프레젠테이션 편집기, 범용 린터/자동 교정, 상시 화면 diff, 신규 Skill·MCP·Hook·Subagent·Agent Framework, 전체 기존 글 개편을 보류한다. |
 
-가로 읽기의 공백은 기존 데크 뷰어에서 해결할 수 있는 범위보다 넓다. 본문 앵커와 목차·진행률·검색의 소유권을 정하고, 같은 글에 의미 단위와 모드 정책을 추가해야 한다. 한 HTML 리뷰로 공통 읽기 구조를 검증하고, 기존 외부 데크 한 개를 같은 구조에 연결해 가져오기 계약을 검증한다.
+글의 본문과 목차·진행률은 브라우저 문서에서 이어진다. 페이지 이동이 필요한 발표는 별도 데크 또는 임베드 안에서 탐색하며 글은 그 자료의 설명과 출처를 제공할 수 있다.
 
 ## 5. Target Architecture
 
@@ -108,82 +108,25 @@
 
 목적과 대상 → 해당 지침·코드·표본 확인 → 수정 전 재현과 완료 조건 기록 → 좁은 구현 → 빌드·실제 렌더 확인 → 저자 검토 → 공개 결정. 반복 실패의 재현 방법은 소유 문서나 테스트에 반영한다. 제안서는 이 전환의 기록으로 `docs/plans/`에 둔다.
 
-### Adaptive Reading Architecture
+### 본문 읽기와 프레젠테이션
 
-#### 현재 경로와 대표 표본
-
-`BlogPost.astro`는 `getAllPosts()`로 공개 대상을 고른 정적 상세 경로에서 MDX 본문을 렌더링한다. `AcademicReviewPost.astro`는 자체 스키마와 공개 필터를 가진 학술 리뷰 레이아웃이고, `ExplainerPost.astro`는 본문과 주장·출처 패널의 관계가 있는 별도 레이아웃이다. 학습 경로는 언어별 공개 문서와 데크를 순서대로 참조한다. **읽기 모드 때문에 컬렉션이나 URL을 통합하지 않는다.** 기존 경로에 공통 본문 표현을 적용하고 해설의 출처 패널과 학습 경로의 탐색 흐름을 따로 검증한다. [블로그 상세 경로](../../src/pages/%5Blang%5D/blog/%5B...slug%5D.astro) · [학술 리뷰 레이아웃](../../src/layouts/AcademicReviewPost.astro) · [Explainers](../features/explainers.md) · [Learning Paths](../features/learning-paths.md) · [PresentationEmbed](../features/presentation-embed.md)
-
-| 표본 | 관찰 또는 파일 근거 | 검증 역할 |
-| --- | --- | --- |
-| `/ko/blog/paper-review/whitepaper_ai_frontier_2024/` | 앞선 감사의 로컬 빌드 HTML 본문에 최상위 H2 네 개와 표 한 개가 있다. Chromium 153에서 1440px/375px 모두 200, 본문 폭 680px/343px, 문서 가로 넘침 없음. 두 너비 모두 두 번째 목차 항목 클릭은 URL hash를 갱신하지 않았고, 동일 hash로 직접 열면 절로 이동했다. 외부 폰트·네트워크는 차단했다. | 공개 백서 리뷰로 첫 비교. 요약 → 이후 변화 → 저자 해석 → 결론의 경계를 이용한다. 기존 제목과 네 앵커, 문단·인용·표를 비교한다. |
-| `/ko/blog/paper-review/vision_language_models/` | 같은 빌드에 최상위 H2 13개, H3 26개, `pre` 45개가 있는 CLIP/VLM 학습 자료다. | 큰 절에서 코드를 읽을 수 있는지와 짧은 절 옆 여백을 점검한다. 임의로 쪼개거나 잘라 내는 구현을 발견할 표본이다. |
-| `/en/blog/review/kossda_snu01/`, `/en/blog/technical_note/chat/chatting-system01/` | 기존 빌드에서 각각 수식 8개, 본문 ERD·표·코드가 확인됐다. | 수식·복사 가능한 코드·큰 그림과 표의 국소 스크롤을 점검한다. Chat System은 일반 기술 글의 기본 세로 동작도 보호한다. |
-| `academicReviews`, 신규 HTML 프레젠테이션 | 버전 관리 중인 학술 리뷰 컬렉션에는 `.gitkeep`만 있고 앞선 감사 빌드에 전용 상세 페이지가 없었다. 발표 자산은 기존 로컬 iframe·이미지 데크로 출력된다. | 공개 허가를 받은 실제 논문 리뷰를 추가하기 전에는 격리된 승인 표본 또는 합성 리뷰로 `AcademicReviewPost`를 테스트한다. 신규 프레젠테이션은 한 원본의 HTML로 시험하고 기존 파일 데크와 섞지 않는다. |
-
-#### 기술 비교와 선택 이유
-
-| 접근 | 적용 범위와 비용 | 제안 |
-| --- | --- | --- |
-| **Astro MDX·Content Collections** | 스키마와 기존 공개 필터, 정적 `render()`가 본문과 제목을 제공한다. 같은 문서와 검색 계약을 유지할 수 있다. 빌드 단계의 절 묶기가 이미 쓰는 KaTeX·Shiki·MDX 컴포넌트의 출력이나 제목 ID를 건드릴 위험이 있다. | 첫 구현의 기반. 설치된 MDX 파이프라인에서는 사용자 rehype 플러그인 뒤에 제목 ID가 붙는다. ID가 이미 존재한다고 가정하지 않고, 제목 부여와 묶기 순서를 고정 테스트로 확인한다. [Astro MDX](https://docs.astro.build/en/guides/integrations-guide/mdx/) · [Content Collections](https://docs.astro.build/en/guides/content-collections/) |
-| **Native Scroll Snap + CSS Grid + Container Queries** | 섹션별 가로 배치와 내부 텍스트·그림의 reflow를 CSS가 맡는다. `proximity`와 링크는 키보드·터치·트랙패드에서 네이티브 이동을 제공할 수 있다. 가로 트랙의 높이는 긴 절에 영향을 받으며, 스냅과 하위 제목 focus가 충돌하는 경우를 확인해야 한다. | 첫 시안은 단일 절 폭, `inline proximity`, 유동 높이다. 화면 높이에 고정하거나 펼침 상태를 강제로 스냅시키는 설정은 피한다. [MDN Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap) · [CSSWG 사양](https://www.w3.org/TR/css-scroll-snap-1/) · [Container Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries) |
-| **작은 Astro 스크립트, Web Components, Astro Islands** | 작은 스크립트로 모드 전환·확정 이동·상태 표시는 가능하다. Custom Element는 컨트롤 수명주기를 격리하기에 좋지만 별도 구성과 API가 생긴다. Island는 시각화에 프레임워크가 필요한 경우 일부 UI만 hydrate할 수 있다. | 처음에는 레이아웃에 범위가 정해진 Astro 스크립트를 사용한다. 동일 컨트롤이 여러 독립 표면에서 재사용될 때 Custom Element를 검토한다. 정적 Shell의 본문과 링크는 light DOM에 유지한다. Island는 승인된 실험 위젯에 한정한다. [Custom Elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements) · [Astro Islands](https://docs.astro.build/en/concepts/islands/) |
-| **IntersectionObserver·ResizeObserver** | 문서 viewport 또는 가로 트랙을 root로 써 표시된 절을 관찰할 수 있다. 비동기 관찰이므로 이를 앵커 이동의 판단 근거로만 쓰면 타이밍 차이가 생긴다. 컨테이너 크기는 ResizeObserver로 확인 가능하다. | 명시적 이동은 대상 ID로 결정한다. 관찰자는 화면에 가까운 절과 진행 상태를 읽는 보조 수단으로 사용한다. 모드별 root를 교체하고 해제한다. Scroll Snap Events는 지원 브라우저에서만 가능한 향후 최적화다. [Intersection Observer](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) · [ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) · [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) |
-| **reveal.js·Slidev** | reveal.js 5의 Scroll View와 viewport 전환은 한 데크를 두 방식으로 제공하는 실례다. Slidev는 Markdown·Vue 기반 저작과 정적 번들·발표자 기능을 제공한다. 두 접근 모두 데크 단위 레이아웃·런타임을 가져오며 Astro 본문·제목·검색 경로 통합에 비용이 든다. | 기존 `PresentationEmbed`에서 사용하는 독립 발표 자료의 후보로 남긴다. 자동 모드의 UX는 참고하고 발표 프레임워크를 블로그 본문 엔진으로 도입하는 안은 보류한다. [reveal.js Scroll View](https://revealjs.com/scroll-view/) · [Slidev Guide](https://sli.dev/guide/) |
-| **EPUB 계열 페이지네이션** | Readium과 epub.js는 리플로우·읽기 위치 개념을 보여 준다. EPUB 변환이나 문서 분할은 현재 MDX 컴파일, 기존 앵커·검색 및 임베드 계약에 별도 계층을 만든다. CSS 다단으로 글자를 나누면 코드·Figure와 캡션, 조건과 해석이 의도와 달리 갈릴 수 있다. | 의미 단위의 페이지 경계가 필요한 현재 글에는 Astro가 렌더한 절을 사용한다. [Readium Web](https://www.edrlab.org/software/readium-web/) · [epub.js](https://github.com/futurepress/epub.js) |
-
-#### 한 원본과 의미 단위
-
-- **작성 계약.** 기존 글은 기존 표시를 유지하고, 파일럿에서 작성자가 명시적으로 읽기 전환을 허용한다. 정착 후에는 의미 단위 편집을 마친 논문 리뷰·학습 자료·HTML 프레젠테이션에서 자동 모드를 기본값으로 한다. 스키마에는 필요성이 입증되면 작은 선택 필드(예: `reading: adaptive`)만 검토한다. 제목·절·그림·수식은 기존 MD/MDX에 한 번 작성한다. 이미 공개한 제목 ID와 H2/H3 계층을 보존한다. 페이지 번호·해상도·줄 수는 원고 필드에 두지 않는다.
-- **절 경계.** 첫 시안은 최상위 H2 하나와 그 뒤의 내용에서 다음 최상위 H2 직전까지를 하나의 의미 단위로 본다. 앞선 도입은 첫 단위와 함께 두어 사라지지 않게 한다. 표·코드·수식·그림과 캡션·인터랙티브 블록은 자르지 않는다. 독자 과업을 확인할 때 뜻이 나뉘는 곳은 저자가 H2와 절 경계를 조정한다. 기본 절 추출이 부정확한 MDX에는 명시적 래퍼 후보를 검토하며, 위치 기반 ID나 별도 덱 파일 생성을 기본 계약으로 두지 않는다.
-- **렌더 계약.** 빌드에서 `article` 안의 원본 순서를 보존한 절을 한 번 렌더한다. 절이 배치 래퍼를 필요로 하면 제목 ID와 중복 없는 연결은 최종 HTML에서 확인한다. 첫 절, 각주 링크와 반환 링크, 목차 하위 항목, MDX/Markdown에서의 import·컴포넌트 우선순위가 출력에서 유지된다. `.prose > *`와 `.prose > .editorial-wide`는 현재 최상위 요소를 전제하므로, 절 래퍼 파일럿에서는 폭·캡션·코드 규칙을 원래 역할에 맞게 적용하고 비대상 글·학술 리뷰를 같이 확인한다. [현행 편집 CSS](../../src/styles/editorial.css) · [본문 CSS](../../src/styles/prose.css) · [MDX 태그 등록](../../src/utils/remark-editorial-components.mjs)
-- **URL과 탐색.** 모드는 같은 canonical URL 안의 표현 상태다. 기존 `#heading-id`로 직접 열기·복사·뒤로 가기·검색 결과 이동이 가능해야 한다. 이전·다음·목차는 실제 `href` 링크를 쓰고, 버튼이나 링크로 명시 이동할 때 절 앵커와 논리적 초점을 맞춘다. 수동 스와이프나 관찰 콜백은 브라우저 이력에 항목을 계속 추가하지 않는다. 모드·크기 전환 전에는 현재 절과 가능한 하위 ID를 저장하고, 같은 위치로 복귀한다. 각주·내부 링크도 같은 이동 계약으로 검증한다. `ReadingControls`의 세로 진행률과 가로 절 번호는 활성 모드에 맞춰 하나만 표시한다. [현재 목차](../../src/components/TableOfContents.astro) · [읽기 진행률](../../src/components/ReadingControls.astro)
-- **전환의 수명주기.** 네이티브 앵커가 가리키는 요소를 확인하고 컨트롤과 공간 조건이 준비된 시점에만 가로 레이아웃을 활성화한다. 크기 감지는 가로 트랙 바깥의 읽기 프레임에서 한다. 모드 전환은 본문이나 위젯을 제거·재마운트하지 않고, 활성 입력 요소가 여전히 보이면 초점을 유지한다. 보이지 않게 된 컨트롤에만 초점 복구가 필요하다. 대상 절 번호는 명시적 이동에 한해 보조기기에 한 번 알리고, 수동 스크롤에서는 초점을 이동하지 않는다.
-
-#### 모드 정책과 표현
-
-| 입력 | 소유 규칙 |
+| 대상 | 표시와 탐색 계약 |
 | --- | --- |
-| 일반 글, 승인되지 않은 글, 스크립트가 로드되지 않은 상태 | 기본 문서의 선형 HTML과 세로 읽기를 제공한다. 기사 링크와 표·코드·캡션·출처는 모두 접근할 수 있다. |
-| 승인된 글, 선택값 `자동` | 읽기 프레임의 실제 `inline-size`와 사용 가능한 높이를 CSS px 및 글꼴 기준으로 확인한다. 여백, 토큰과 보조 패널을 제외하고 선택한 레이아웃이 읽기 폭을 확보할 때 가로 모드를 사용한다. 숫자는 파일럿에서 확정한다. 모바일·짧은 창·좁은 컨테이너·확대에서 조건을 만족하지 못하면 같은 절의 세로 읽기로 전환한다. |
-| 독자의 `세로` / `가로` 선택 | `세로`는 너비와 관계없이 지킨다. `가로`는 조건을 만족할 때 적용하고, 좁은 환경에서는 세로로 제공하며 선택을 바꿀 수 있는 이유를 컨트롤 근처에서 알린다. `자동`으로 돌아갈 수 있다. 저장한 선택은 로컬에 두고 저장이 불가능해도 현재 문서에서는 조작할 수 있다. |
-| 긴 절 또는 좁은 공간의 복잡한 블록 | 가로 스크롤은 글 폭 전체에 붙이지 않고 승인된 절 트랙이나 값 확인이 필요한 표·수식·도식에 한정한다. 긴 절은 글꼴을 축소하거나 콘텐츠를 자르는 대신 자연 높이로 세로 문서 스크롤을 허용한다. 이 방법의 빈 공간과 긴 이동은 파일럿에서 잰다. 그래도 독자가 문단을 읽기 위해 두 방향을 오가면 세로 모드로 복귀한다. |
+| 게시글·논문 리뷰·학습 글 | 기존 MDX를 제목과 앵커 순서대로 한 번 렌더링한다. 글의 스크롤은 브라우저 문서가 소유한다. 제목·목차·진행률은 문서 흐름을 따른다. 그림과 캡션도 같은 흐름에 두고, 좁을 때 필요한 표·코드·도식의 가로 탐색은 해당 자료에 한정한다. [블로그 레이아웃](../../src/layouts/BlogPost.astro) · [본문 스타일](../../src/styles/editorial.css) |
+| 외부 데크·HTML 프레젠테이션 | 기존 데크 라우트와 `PresentationEmbed`를 시작점으로 삼는다. 슬라이드 ID와 링크를 기준으로 페이지를 탐색한다. 뷰어의 실제 공간에 맞게 배치하고, 좁은 폭에서는 세로 목록이나 파일 링크를 제공할 수 있다. 원고·캡션·출처는 그대로 읽을 수 있다. [데크 임베드](../features/presentation-embed.md) |
+| 그림·프레젠테이션 확대 | 실제 세부를 확인해야 할 때 해당 자료의 명시적 컨트롤로 상세 보기나 전체 화면을 연다. 정적 대안, 종료 링크 또는 버튼을 제공하고 종료 후 원래 자료와 초점을 복원한다. 페이지 탐색은 전용 뷰어 안에서 처리한다. [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API) · [Modal Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
 
-**섹션 레이아웃.** Text Focus는 중심 주장과 설명을 한 문단 열에 둔다. Split Layout은 비교하거나 함께 읽을 자료에 적용하고 넓을 때만 나란히 둔다. DOM 순서는 좁은 폭에서도 질문 → 설명 → 관련 Figure/캡션 순으로 이해 가능하게 저자가 결정한다. Visualization Focus는 그림의 해상도·공간과 접근 가능한 요약·원자료를 우선한다. Interactive Focus는 조작이 질문의 답을 바꾸는 경우만 사용하고, 목적·초기 상태·결과 요약을 HTML로 제공한다. 첫 구현은 Text Focus와 기존 `WideFigure`를 재사용하는 정적 Split/Visualization 시안으로 제한한다. Distill의 2020년 글은 기존 사례와 연구를 종합한 설계 근거다. 이 블로그에서 학습이 개선되는지는 파일럿에서 별도로 확인한다. [Distill의 인터랙티브 글 설계](https://distill.pub/2020/communicating-with-interactive-articles/)
-
-**시각화 확장.** 개념도와 정적 차트는 SVG, 데이터 비교·필터·강조가 독자의 과업일 때는 SVG/DOM과 D3 모듈, 3차원 구조의 관계를 직접 돌려 확인해야 할 때는 Three.js를 후보로 둔다. 원자료와 소스 코드는 프로젝트에 한 번 유지하고, 정적 그림과 텍스트 대안을 HTML에서 읽을 수 있게 한다. canvas가 실패하거나 WebGL이 없거나 사용자가 동작을 원치 않으면 대안으로 읽는다. 실험 위젯은 승인 후 해당 콘텐츠에서만 지연 로드하고, 보이지 않을 때 애니메이션을 중단하며 해제 시 GPU 자원을 정리한다. 스와이프로만 조작 가능한 컨트롤은 두지 않는다. [D3](https://d3js.org/what-is-d3) · [Three.js Manual](https://threejs.org/manual/) · [Three.js 자원 정리](https://threejs.org/manual/en/cleanup.html)
-
-**성능·공개 경계.** 정적 본문과 `data-pagefind-body`, canonical, `hreflang`, RSS, sitemap, draft 필터를 유지한다. 모드마다 두 개의 본문 DOM을 만들거나 별도 인덱싱 경로를 생성하지 않는다. 다른 절을 숨기지 않아 검색·브라우저 내 찾기와 보조기기의 순차 읽기에서도 전체 본문에 도달한다. 인쇄 매체에서는 가로 스크롤과 컨트롤을 해제하고 선형 본문을 출력한다. 기존 이미지 경로와 치수·로딩 정책을 유지하고, 무거운 새 자료는 승인된 글에서만 로드한다. CSP, iframe sandbox, 방문 분석 이벤트를 이 기능을 위해 확장하지 않는다. [Google Search Central](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) · [Pagefind 인덱싱](https://pagefind.app/docs/indexing/) · [현행 CSP](../ops/csp.md)
-
-#### 몰입형 프레젠테이션과 모바일 조작
-
-**범위.** 적응형 읽기는 `세로/가로` 배치와 `본문/몰입` 보기를 별도 상태로 관리한다. 모바일 기본은 본문·세로다. 독자가 콘텐츠 영역의 **전체 화면** 버튼을 누르면 현재 절 또는 선택한 페이지가 열리며, 텍스트·수식·코드·그림·위젯·목차가 한 읽기 영역에 있다. 세로 방향에서는 본문을 위아래로 자연스럽게 읽으면서 이전·다음과 목차를 쓸 수 있다. 가로 방향에서는 실제 읽기 영역이 충분할 때 가로 절 배치와 Split/Visualization Focus를 사용한다. 두 방향 모두 종료·목차·이전/다음·절 진행 상태를 유지한다. [기존 슬라이드 뷰어](../../src/components/decks/SlideImageDeck.astro) · [기존 전체 화면 요청](../../src/components/decks/deck-viewer.js)
-
-| 플랫폼 기술 | 조사와 설계 판단 |
-| --- | --- |
-| **Fullscreen API** | Chromium·Firefox·Safari의 표준 경로와 폴백을 로컬 브라우저에서 확인한다. WebKit은 Safari 16.4에서 macOS/iPadOS의 unprefixed 지원을 기록했으며, MDN 호환 데이터는 iPhone 일반 HTML에 같은 지원을 표시하지 않는다. 진입은 신뢰된 클릭·키보드 활성화에서 `document.fullscreenEnabled`와 `requestFullscreen`을 확인한 뒤 즉시 요청하고, 실패 또는 권한 거절이면 오버레이로 이어간다. 요소 소유권은 `fullscreenElement`와 `fullscreenchange`로 확인한다. UA 검사와 fullscreen keyboard lock을 사용하지 않는다. [MDN API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API) · [요청 조건](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen) · [호환 데이터](https://github.com/mdn/browser-compat-data/blob/main/api/Element.json) · [Safari 16.4](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/) |
-| **HTML Dialog API** | `showModal()`은 주요 브라우저에서 2022년부터 널리 지원되며 top layer, 배경 inert, 포커스와 닫기 처리를 제공한다. `<dialog>` 자체는 `requestFullscreen()`의 대상이 될 수 없다. 이미 공개 문서에 렌더한 본문 전체를 dialog로 옮기면 iframe·그래프의 수명주기와 활성 상태를 잃을 수 있다. 우선 본문 몰입 모드에는 같은 루트의 화면 맞춤 오버레이를 사용한다. 앞으로 독립 Figure가 원래부터 dialog 안에 있고 동일 노드를 사용할 수 있으면 그 확대에 `showModal()`을 검토한다. [HTML 사양](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) · [MDN showModal](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal) · [WAI Modal Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
-| **Dynamic Viewport Units·Safe Area** | `dvh`는 Chrome 108, Firefox 101, Safari 15.4부터 지원되며 모바일 주소 표시줄 변화를 반영한다. 미지원 환경에는 `vh` 또는 사용 가능한 뷰포트 높이로 폴백한다. 가상 키보드는 `dvh`만으로 대응할 수 없다. 헤더/탐색 영역과 내부 스크롤을 분리하고, 종료·탐색 버튼은 네 방향 `env(safe-area-inset-*, 0px)`과 기본 여백을 확보한다. 기존 `width=device-width,initial-scale=1`과 공통 뷰포트 메타를 유지한다. [Viewport units](https://web.dev/blog/viewport-units) · [MDN env()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env) · [WebKit Safe Area](https://webkit.org/blog/7929/designing-websites-for-iphone-x/) |
-| **Screen Orientation·VisualViewport** | CSS와 컨테이너 크기가 레이아웃을 결정한다. 지원되면 `screen.orientation`의 변경 이벤트를 보조 신호로 쓰고, 일반 resize에서도 재배치한다. `lock()`과 회전 요구 화면은 사용하지 않는다. `visualViewport`는 확대·주소 표시줄·가상 키보드 상황에서 실제 보이는 영역과 컨트롤의 겹침을 필요한 경우에만 보정한다. 값의 변경으로 확대율을 되돌리거나 장을 이동시키지 않는다. [Screen Orientation API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Orientation_API) · [VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) |
-| **Pointer Events·History API** | 가로 절 트랙은 네이티브 스크롤 스냅을 사용한다. 스크롤식 몰입 보기의 추가 스와이프는 전용 탐색 영역만 소유한다. `pointercancel`과 복수 포인터, 탭·선택과의 경계를 명시한다. URL 앵커는 동일 문서 링크로 보존한다. 화면 맞춤 오버레이가 브라우저 뒤로 가기로 닫혀야 할 때만 같은 URL의 세션 마커를 한 번 추가하고, `popstate`에서 닫기와 복원을 처리한다. 각 페이지 이동이나 회전마다 이력을 쌓지 않는다. [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events) · [touch-action](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action) · [History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API) |
-
-**한 DOM과 두 진입 경로.** Astro가 정적으로 렌더한 읽기 루트 안에 본문과 필수 컨트롤을 함께 둔다. 네이티브는 이 루트를 top layer로 올린다. 오버레이는 그 루트에 viewport 배치를 적용하고, 조상 요소의 transform이나 overflow가 화면을 가두지 않도록 레이아웃을 확인한다. 모달로 제공하는 동안에는 배경 UI를 실제로 inert 처리하고, 활성 읽기 영역에 제목과 종료 동작을 제공하며, 배경 탭 이동과 스크롤 전이를 시험한다. 종료 시 기존 inert 상태와 초점을 복구한다. 필요한 접근성 동작을 제공할 수 없는 구형 환경은 선형 확장 보기와 닫기 링크를 사용한다. 본문 복제·이동과 iframe sandbox 변경을 요구하지 않는 구조를 우선한다. [Fullscreen 사양](https://fullscreen.spec.whatwg.org/) · [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance)
-
-**진입·회전·복원.** 진입 전 문서의 모드 선택, 절 ID와 하위 앵커, 읽기 위치, 실행 버튼, 목차 상태를 반환 지점으로 기록한다. 내부에서 선택한 절·그래프 입력·카메라 위치는 몰입 세션의 상태다. 회전하거나 키보드가 열릴 때 같은 노드와 안정적인 절 ID로 위치를 다시 맞추며 위젯을 재초기화하지 않는다. 과거 픽셀 오프셋보다 절과 하위 앵커를 우선하고, 종료 후 실행 버튼이 보이면 초점을 되돌리며 보이지 않으면 원래 절 제목에 둔다. 종료 버튼, 브라우저의 Escape·제스처, `fullscreenchange` 또는 `popstate`는 중복 복원 없이 같은 종료 경로로 모인다. 오버레이의 명시적 닫기는 현재 이력 항목을 이 세션이 소유할 때만 되감는다. 네이티브 상태에는 별도 이력 항목을 추가하지 않는다.
-
-**제스처 소유권.** 링크·버튼·스크롤 표·코드 선택·차트·확대 이미지·Three.js 카메라 영역에서 시작된 조작은 해당 요소가 소유한다. 트랙의 네이티브 스크롤에 두 번째 페이지 스와이프 인식기를 중첩하지 않는다. 세로 몰입 보기의 전용 탐색 영역에서는 한 손가락의 명확한 가로 이동만 페이지 명령으로 해석하고, 핀치·페이지 상하 스크롤·시스템 가장자리 제스처를 보존한다. 시각화가 활성화된 상태에서도 이전·다음 버튼이 항상 대안이다. Native Fullscreen에서 일부 모바일 브라우저는 핀치 확대를 제한할 수 있으므로, 터치 경로에서 화면 맞춤 보기를 기본 후보로 둔다. [MDN의 전체 화면 확대 제약](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide#viewport_scaling_in_mobile_browsers) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-
-**개별 Figure 확장.** 읽기 루트와 같은 컨트롤 계약에서 확대 대상을 `절` 또는 안정적인 Figure ID로 고를 수 있게 한다. Figure는 제목·캡션·출처·필요한 대체 설명과 조작 기능을 함께 제공한다. 문서가 이미 몰입 중이면 해당 Figure에 집중하는 보기를 같은 루트 안에서 열고, 복귀하면 원래 절과 위젯 상태를 보여준다. 독립 확대는 Figure별 탐색 과업과 정적 폴백을 확인한 후 적용한다. 기존 이미지 확대 컴포넌트나 Three.js 장면을 모두 전환하는 작업은 파일럿 범위에서 제외한다.
+프레젠테이션에서 세로·가로·몰입 표시를 도입한다면 한 데크의 원본 순서와 슬라이드 ID를 공유하고, 스크롤 스냅은 뷰어 안에서만 검토한다. 형식 선택은 자료의 목적과 크기로 결정한다. 차트·코드와 수식은 기존 정적 표현과 복사·검색이 가능한 HTML을 우선한다. SVG·D3·Three.js는 독자 과업에 필요한 그래프나 위젯에 한정하고 정적 대안을 둔다. [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap) · [Distill](https://distill.pub/2020/communicating-with-interactive-articles/)
 
 ## 6. Design & Editorial System
 
 ### 본문과 페이지
 
 - **제목과 스캔 순서.** 기존 frontmatter 제목을 페이지의 기본 H1으로 취급하는 방향을 제안한다. 새 글에서는 본문이 첫 절부터 시작할 수 있게 가이드한다. 기존 본문 H1은 문구와 의미를 저자와 확인한 뒤 해당 글 단위로 다룬다. 제목·부제·절·목차를 320px와 데스크톱에서 비교하고 앵커와 검색 노출을 확인한다.
-- **활자 선택.** 현행 serif 제목, sans 본문, mono 메타와 종이·잉크 토큰을 기준으로 삼는다. A안은 본문 폭을 유지하고 제목과 문단·목록 간격을 조정한다. B안은 언어별 폭을 조정하면서 본문 정렬을 안정시킨다. 600/760px 대조는 첫 실험이며, 실제 폰트 로드 상태에서 줄 끝, 다시 읽는 위치, 라틴 식별자·수식 혼합 및 제목 넘침을 비교한다. `ch`는 숫자 0의 폭이므로 라틴의 근사치로 사용하고, CJK 후보는 `ic`/폰트 상대 단위나 별도 max-inline-size와 실제 샘플로 판단한다. rem 기반 확대와 unitless line-height, 문단·목록·인용의 간격은 함께 보되 한 번에 한 변수를 바꿔 영향이 드러나게 한다.
+- **활자 선택.** 현행 serif 제목, sans 본문, mono 메타와 종이·잉크 토큰을 사용한다. 본문은 넓은 화면에서 한 열에 더 많은 공간을 사용한다. 언어별 실제 글꼴의 줄바꿈을 비교하며, 좁은 화면에서는 컨테이너 폭에 맞춰 자연스럽게 줄바꿈한다. B안의 제목 위계와 작성자가 정한 제목 문구·앵커는 유지한다.
 - **정렬과 보조 정보.** 공통 페이지 프레임, 읽기 폭, 넓은 블록 폭을 별도 역할로 표현한다. 현재 그리드는 사이드바 유무에 따라 문단의 시작 위치를 바꾼다. 헤더·본문의 왼쪽 정렬을 맞출지 여부는 같은 텍스트의 정렬 시안을 검토해 결정한다. 목차·보조 탐색·코드·인용·캡션은 역할에 맞게 시각 계층을 적용한다. 캡션은 그림과 가까이 두고 긴 설명은 읽을 수 있는 문장으로 유지한다.
 - **언어와 읽기 설정.** URL·콘텐츠 ID의 `jp`는 유지하면서 블로그 문서 언어에 유효한 `ja`를 적용하는 안을 추천한다. `:lang(jp)`, JS의 문서 언어 참조, 대체 텍스트·폰트·번역 링크를 함께 검증하고, 다른 레이아웃은 영향 확인 후 범위를 정한다. 한국어의 `keep-all`은 혼합어·긴 토큰에서 단절과 여백을 함께 확인한다. `text-wrap: balance`는 짧은 제목 후보에만 실험한다.
-- **몰입 보기의 시각 계층.** 기존 종이·잉크·강조색과 본문 활자 규모를 유지한다. ‘전체 화면’ 및 ‘닫기’는 번역된 이름이 있는 명시적 컨트롤을 쓰고, 목차와 절 진행 상황은 같은 헤더에 둔다. 컨트롤은 세로·가로에서 안전 영역 안에 유지하며, 화면이 낮거나 텍스트가 커져도 종료·탐색이 가려지지 않게 줄바꿈한다. [WCAG Target Size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- **자료 상세 보기.** Figure와 독립 프레젠테이션은 필요한 경우 캡션·출처와 함께 확대한다. 확대·닫기 버튼과 페이지 상태는 해당 뷰어에 둔다. [WCAG Target Size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
 
 ### 시각 자료와 콘텐츠 처리
 
@@ -240,7 +183,7 @@ Tiptap은 헤드리스 편집기라 조작 UI를 만들고, BlockNote는 기본 
 
 #### 권장 구조와 가져오기 계약
 
-**하이브리드로 시작한다.** 정밀한 발표 자료는 외부에서 저작하고, 웹에서 먼저 읽을 논문 리뷰·학습 자료·인터랙티브 설명은 기존 MDX로 저작한다. 두 방식은 §5의 같은 읽기 뷰를 사용한다. 외부 데크의 한 슬라이드는 Figure로 한 의미 단위에 연결하거나, 여러 슬라이드를 같은 개념의 보조 자료로 둔다. 그림과 연결된 제목·설명·출처·수식·코드는 HTML에 한 번 작성한다. 넓은 데스크톱 가로 탐색, 좁은 뷰포트의 세로 읽기와 몰입 보기에서 같은 절·앵커·위젯 상태를 쓴다. 기존 `PresentationEmbed`의 독립 데크는 현재 동작을 유지한다.
+**하이브리드로 시작한다.** 정밀한 발표 자료는 외부에서 저작하고, 논문 리뷰와 학습 내용은 기존 MDX 한 원본으로 작성한다. 글에서 설명과 연결된 슬라이드나 Figure를 참조하고 수식·코드·인터랙션은 읽는 흐름 안에 둔다. 발표 탐색이 필요한 경우에는 기존 `PresentationEmbed` 또는 독립 데크 경로를 사용한다. 가로·세로·몰입 전환 검토는 전용 프레젠테이션에 한정한다.
 
 1. **로컬 입력과 미리보기.** 외부 도구에서 내보낸 PDF와 순서를 지정한 SVG·이미지를 받는다. Figma Slides의 데크 내보내기는 PDF·PPTX를 지원하며, PNG·JPG·SVG는 Full seat와 편집 권한이 필요한 Design Mode에서 선택한 슬라이드·레이어에 적용할 수 있다. PDF를 다중 슬라이드 입력으로 삼고, SVG·이미지 묶음의 순서·치수는 가져오기 미리보기에서 확인한다. PPTX/Figma 원본과 편집 가능한 객체·레이어가 필요한 수정은 외부 편집 원본에서 이뤄진다. [Figma 내보내기](https://help.figma.com/hc/en-us/articles/24848334599447)
 2. **파생 파일과 설명.** PDF.js 후보는 로컬에서 페이지 수·회전·표시 치수·텍스트 후보를 추출하고 썸네일을 생성한다. `numPages`·`getPage`와 페이지의 `getViewport`·`render`·`getTextContent`를 사용한다. 렌더러 출력은 기존 로컬 도구와 실제 글꼴·수식·벡터 표본으로 대조한다. 텍스트 추출 결과는 편집 보조로만 쓰고 저자가 제목·짧은 alt·긴 설명·출처와 공개할 설명 노트를 검토한다. PDF 태그·텍스트 유무만으로 읽기 순서와 수식의 의미를 판정하지 않는다. 외부 참조나 스크립트가 포함된 SVG는 거부하거나 검토된 래스터 파생본을 사용한다. [PDF.js 문서 API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFDocumentProxy.html) · [페이지 API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html) · [WAI 복합 이미지 설명](https://www.w3.org/WAI/tutorials/images/complex/)
@@ -253,8 +196,8 @@ Tiptap은 헤드리스 편집기라 조작 UI를 만들고, BlockNote는 기본 
 - **진입점 하나.** 현재 `CLAUDE.md`의 `@AGENTS.md`를 사용한다. Claude Code의 직접 `AGENTS.md` 로딩은 버전·설정에 따라 달라지므로 현재 import가 호환 경로다. 팀 공유 문맥은 저장소 문서에 둔다. 개인 자동 메모리에는 공개 정책이나 검증 기준을 맡기지 않는다. [Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code 프로젝트 지침](https://code.claude.com/docs/en/memory)
 - **작업 문맥.** 예를 들어 “Chat System의 ERD를 폰에서 읽기 쉽게 해줘”라고 받으면 에이전트는 컴포넌트 참조와 UI 규칙을 열고, 모바일의 읽기 과제를 명시하고, 현재 그림·대체 텍스트·기존 `WideFigure`를 확인한다. 변경 후 모바일과 데스크톱에서 그 관계를 찾을 수 있는지, 소스·URL·이미지 요청이 보존되는지를 확인하고 증거를 남긴다.
 - **실행할 수 있는 제약.** 타입·렌더·출력 링크·draft 누출·로컬 이미지 해상도·페이지 overflow처럼 실패 이유를 설명할 수 있는 규칙은 기존 검사 가까이에 둔다. 의미가 있는 alt, 인용의 해석, 독자 과제 달성은 사람에게 보여줄 근거를 수집한다. 결함의 원인이나 명확한 처방이 없으면 경고 수준에서 살핀다.
-- **읽기 변경의 인수인계.** 적용한 글·경로, 승인된 절 경계와 제목 ID, 모드가 전환되는 실제 읽기 영역, 본문 동등성·포커스·검색의 확인 결과를 한 작업 기록에 남긴다. 작성 원칙은 기존 글쓰기 가이드, 허용된 태그·레이아웃은 컴포넌트 참조, 모드 선언과 키보드 계약은 UI 운영 문서에 둔다. Section을 끊는 저자의 판단과 브라우저에서의 기계적 위치 검증을 구분한다. [기존 작성 가이드](../content/writing/README.md) · [컴포넌트 참조](../content/writing/components.md) · [인수인계](../ops/change-workflow.md)
-- **몰입 보기의 인수인계.** 로컬 재현 조건, 네이티브/오버레이 결과와 실패 조건, 뷰포트 전환 전후 절 ID, 종료 뒤 읽기 위치와 초점, 위젯과 탐색의 제스처 충돌을 기록한다. 선택한 시안은 본문이 한 번만 렌더되는지와 함께 평가한다. 구현 완료 후 사용자가 채팅으로 남긴 결과는 후속 작업에 반영한다. [인수인계](../ops/change-workflow.md)
+- **읽기 변경의 인수인계.** 적용한 글·경로와 제목 ID, 본문 폭과 문서 스크롤 검증, 키보드와 링크 확인 결과를 남긴다. 작성 원칙은 기존 글쓰기 가이드, 허용된 태그·레이아웃은 컴포넌트 참조에 둔다. [기존 작성 가이드](../content/writing/README.md)
+- **표시 변경의 인수인계.** 글의 경우 본문 폭·문서 스크롤·기존 목차와 링크를 확인한 결과를 남긴다. 전용 뷰어의 경우 자료 ID와 재현 조건, 전체 화면과 폴백, 종료 위치와 초점, 제스처 충돌을 기록한다. [인수인계](../ops/change-workflow.md)
 - **피드백.** 작업 요약에서 변경 범위, 재현 환경, 통과·실패·미확인, 저자 판단 지점을 짧게 남긴다. 구현을 마친 뒤 같은 기준으로 독립적인 검토 단계에서 출력과 원문을 다시 살핀다. 반복 문제가 있으면 실패를 재현하는 최소 표본을 만들고 규칙 소유 문서나 검사 하나를 고친다.
 - **데크 변경의 인수인계.** 등록 대상과 공개 승인, 입력 리비전, 쓴 변환기와 버전, 순서 변경으로 저자가 확인한 매핑, 검증한 페이지, 기존 앵커·복구 결과를 작업 요약에 남긴다. 도구 선택의 근거로는 실제 저작과 게시에서 관측한 결과를 사용한다. [인수인계](../ops/change-workflow.md)
 - **도구의 도입 조건.** 기본은 기존 CLI·로컬 브라우저다. Skill은 문서로 해결되지 않는 반복 절차가 같은 입력·출력을 가질 때만, Playwright/axe 또는 DevTools MCP는 반복 회귀를 현재 확인 방식으로 재현하기 어려울 때만 비교한다. 신규 설치나 연결은 각 후보의 판단 시점에 결정한다. 구체적인 비용과 대안은 §10에 둔다.
@@ -286,39 +229,19 @@ Tiptap은 헤드리스 편집기라 조작 UI를 만들고, BlockNote는 기본 
 
 브라우저 커버리지는 §2의 감사와 §5의 기존 읽기 기준선에 한정된다. 이 작업에서 실제 내려받은 폰트의 글리프·줄바꿈, 원격 CSP/성능/댓글·조회수, 200% 확대, 전체 키보드·스크린 리더 조작, Safari/Firefox, `WideFigure`의 공개 글 사례, CLS·LCP 수치는 미확인이다. 생성 파일 가로 폭의 정상 여부와 뷰포트당 한 테마의 표본 검사로 WCAG 적합성을 결론내리지 않는다.
 
-### Adaptive Reading 파일럿의 완료 기준
+### 본문과 전용 뷰어의 검증
 
-백서 리뷰의 동일한 원본을 데스크톱 가로와 데스크톱 세로, 모바일 세로에서 연다. 현재 Local Chromium 관찰은 §5의 기준선이다. 아래는 구현 후 검증할 수용 조건이며 전환 기능의 검증 결과는 아니다.
-
-| 검증 | 수용 조건 |
+| 대상 | 확인할 동작 |
 | --- | --- |
-| 단일 원본·내용 동등성 | 정적 HTML 하나에서 도입·H2/H3·정규화한 문단 텍스트·Figure/캡션·수식·코드·각주·출처·내부 링크 목록과 순서를 추출해 모드 간 대조한다. 중복 ID·중복 본문·콘텐츠 손실이 없고, JS 비활성화·스크립트 실패에서도 본문과 필요한 링크를 읽는다. |
-| 디스플레이·확대·overflow | 1440×900 데스크톱, 800px 중간, 375px 모바일, 320 CSS px reflow, 넓고 낮은 창과 좁은 내부 영역을 시험한다. 200% 텍스트 확대와 1280px 창의 400% 확대를 수동으로 검증한다. 브라우저 크기나 방향을 바꿔도 본문이 잘리지 않으며 문서 자체에 의도치 않은 가로 스크롤이 없다. 국소 스크롤은 긴 코드·표·도식 등에서 키보드로 접근하고 나갈 수 있다. [WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) |
-| 키보드·터치·모션·보조기기 | Tab/Shift+Tab으로 본문·링크·입력·전환·이전/다음에 도달하며 초점이 가려지거나 잠기지 않는다. Enter/Space는 컨트롤의 기본 동작을 따른다. 방향키는 페이지 컨트롤에 초점이 있을 때만 추가할 수 있고 텍스트 입력·코드/표 스크롤·페이지 다운을 가로채지 않는다. 드래그나 스와이프의 대안 링크가 있고, 마지막에서 다음 글로 튀거나 자동 재생되지 않는다. 모션 감소에서는 부드러운 이동을 끄고, 스크린 리더에서 제목 순서·절 이동과 상태 표시를 확인한다. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [Focus Not Obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) · [WAI 조작 지침](https://www.w3.org/WAI/tutorials/carousels/) |
-| 앵커·모드 변경 | 빈 hash, 한국어 인코딩 hash, 하위 H3, 각주·반환 링크, 존재하지 않는 앵커, 앞/뒤 이력을 검사한다. 예시로 백서의 두 번째 절에 직접 링크하고 가로→세로→가로, 375→1440px를 반복한다. 대상 ID·정확한 절·선택 상태와 가능한 초점이 유지되고, 수동 이동으로 이력이 쌓이지 않는다. 인쇄와 브라우저 내 찾기에서 전체 절에 도달한다. |
-| 호환·성능·발견성 | 가용한 로컬 Chromium·Firefox·Safari/WebKit에서 동일 목표를 확인하고, 실행한 브라우저와 입력 조건을 함께 기록한다. 일반 글의 번들에 새 읽기 모듈이나 D3/Three.js가 추가되지 않는다. 같은 브라우저·폰트·캐시·뷰포트로 동작 전후의 요청 바이트·LCP·CLS·모드 전환과 입력 지연을 기록한다. 측정 변동을 넘는 퇴행이나 최초 전환 중 읽기 위치 이동은 원인을 해결한 뒤 진행한다. Pagefind가 마지막 절까지 찾아 기존 앵커로 이동하는지, 피드·SEO·sitemap과 공개 필터, 기존 프레젠테이션 iframe·키보드가 유지되는지 확인한다. [Web Vitals](https://web.dev/articles/vitals) |
-| 독자 과업 | 같은 텍스트를 가로/세로 순서를 바꿔 읽고 백서의 원래 요약 찾기, 2025–2026년에 달라진 한 가지 확인, 저자의 Context 해석 찾아 출처 보기, 중간에 모드를 바꿔 이어 읽기를 수행한다. 완료·이탈·잘못 찾은 절·빈 공간과 탐색 부담을 적는다. 저자의 선호와 관찰 결과를 구분하고, 과업 수행이 어려운 글은 세로 방식을 유지한다. |
-
-### 몰입형 프레젠테이션의 로컬 검증
-
-§8의 동일 본문과 앵커 검사는 몰입 보기를 포함한다. 같은 백서 리뷰에서 두 번째 절의 문단을 읽다가 몰입 모드로 들어가고, 다음 절·목차·진행 상태를 사용한 후 닫는다. 제스처 검증에는 KOSSDA 수식, Chat System ERD, 코드와 간단한 그래프 조작을 덧붙인다. Three.js를 실제 도입할 때 같은 시나리오에 카메라와 WebGL 실패 상태를 추가한다.
-
-| 환경 | 확인할 시나리오 |
-| --- | --- |
-| 로컬 Chrome·Safari·Firefox | 가용한 브라우저에서 클릭·키보드 진입, 네이티브 경로, 요청 거절 시 오버레이 폴백, Escape·종료 버튼과 상태 복원을 확인한다. 브라우저 확대, 창 리사이즈, Tab/Shift+Tab을 검사한다. |
-| 뷰포트 에뮬레이션·자동 검사 | 좁은 세로, 낮은 가로, 컨테이너 축소에서 같은 절 ID와 위젯 상태를 유지한다. API 없음·거절·성공 이벤트를 나누어 종료와 복원 경로를 확인한다. 합성 포인터 입력으로 스와이프·그래프 조작의 중복 처리 여부를 확인한다. |
-
-- **진입·종료.** 들어가면 호출한 절 또는 Figure가 보인다. 요청 미지원·거절·중복 이벤트에서도 본문을 잃지 않고, 렌더된 읽기 루트와 위젯은 모드별로 추가 생성되지 않는다. 명시적 닫기, 전체 화면 종료 이벤트, 오버레이에서의 브라우저 뒤로 가기 후 입력 초점·기존 절과 앵커·읽기 위치·전환 전 목차 상태가 복원된다. 스크롤이나 이력의 변화는 실제 한 번의 종료에 대응한다.
-- **뷰포트 전환·확대.** 세로에서 가로로 바뀌는 뷰포트와 낮아진 읽기 영역을 재현해 같은 절과 선택값을 유지하는지 확인한다. 브라우저 확대와 320 CSS px 상당의 리플로우에서 글·수식·코드와 종료·이전·다음·목차에 도달할 수 있다. [WCAG Orientation](https://www.w3.org/WAI/WCAG22/Understanding/orientation.html) · [WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
-- **제스처·포커스.** 페이지 스와이프는 한 절만 이동하고, 수직 스크롤·핀치·텍스트 선택·표와 코드의 가로 스크롤·그래프 드래그·카메라 조작은 절을 바꾸지 않는다. 취소된 포인터 입력은 조작을 확정하지 않는다. 버튼·키보드로 동일 이동이 가능하고, 제목·상태는 화면 읽기 프로그램에서 한 번씩 전달된다. 모션 감소에서 전환 효과를 끄고, 보기에 초점이 갇히거나 배경으로 새는지 확인한다. [WCAG Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) · [WAI Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
-- **검증 증거.** 상태·앵커·소유 루트·단일 DOM·제스처의 판정은 자동화한다. 구현 완료 결과에는 로컬 브라우저와 자동 검사에서 재현한 결과를 적는다. 이후 사용자가 채팅에 공유한 검증 결과는 후속 수정의 근거로 삼는다.
+| 본문 | 넓은 뷰포트에서 언어별 실제 줄 길이와 제목 위계를 확인한다. 320 CSS px에서는 문서 가로 넘침과 잘린 텍스트가 없고, 긴 글의 첫 절에서 마지막 절까지 브라우저 세로 스크롤로 이어진다. 기존 제목 ID·앵커·목차·인쇄와 스크립트 없는 본문을 보존한다. [WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
+| 전용 프레젠테이션 | 가로 탐색·세로 목록·전체 화면을 도입하는 경우 동일 슬라이드 ID, 키보드와 종료 버튼, 요청 거절 시 폴백, 종료 뒤 위치·초점, 현재 자료와 확대 상태를 유지한다. 표·코드·그래프 조작에서 페이지 탐색이 잘못 시작되지 않아야 한다. 적용한 브라우저와 증거를 기록한다. [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API) · [WAI Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
 
 ### 프레젠테이션 가져오기와 저작 도구의 검증
 
 | 범위 | 수용 조건과 기록할 증거 |
 | --- | --- |
 | 가져오기·갱신 | Paper Project에서 적은 수의 대표 페이지를 선정하고 30쪽 메타데이터, 선택 페이지·회전·치수·썸네일·출처를 확인한다. PDF에 페이지를 삽입·이동한 공개 가능한 사본으로 같은 해시 재시도, 잘못된 입력, 중단, 순서 변경, 이전 리비전 복구를 재현한다. 페이지 번호가 바뀌어도 `slideId`·앵커·기존 노트가 맞는 내용을 가리킨다. SVG·이미지는 기존 표본으로 경로·순서·검토 전 파일 제외를 확인한다. `deck:validate`와 빌드 후 공개 파일·기존 임베드를 확인한다. |
-| 원본 재현과 반응형 읽기 | 같은 폭의 승인된 PDF 렌더와 게시 Figure를 비교해 한국어 줄바꿈, 열·정렬, 소수점·수식, 색과 잘림을 본다. §8의 가로·세로·몰입 전환을 적용하고, 좁은 폭에서도 독자가 4쪽의 요점과 출처를 HTML에서 찾은 뒤 원본을 확대할 수 있어야 한다. 코드·수식·그래프와 대안 설명의 DOM·검색·키보드 탐색을 검증한다. 기본 글에 가져오기 의존성이 섞이거나 초기에 전체 데크가 전송되는지 요청 목록과 바이트로 확인한다. |
+| 원본 재현과 반응형 읽기 | 같은 폭의 승인된 PDF 렌더와 게시 Figure를 비교해 한국어 줄바꿈, 열·정렬, 소수점·수식, 색과 잘림을 본다. 좁은 폭에서도 독자가 4쪽의 요점과 출처를 글에서 찾은 뒤 전용 뷰어 또는 원본 링크를 열 수 있어야 한다. 코드·수식·그래프와 대안 설명의 DOM·검색·키보드 탐색을 검증한다. 기본 글에 가져오기 의존성이 섞이거나 초기에 전체 데크가 전송되는지 요청 목록과 바이트로 확인한다. |
 | 제작 과업 비교 | 저자가 평소 쓰는 도구와 작업 순서를 기준으로 삼는다. 같은 승인 자료로 4쪽의 세 열·정렬·한국어 라벨·출처를 만들고, 별도 기술 절에서 수식·코드와 값이 바뀌는 그래프를 배치한다. 제목과 객체 위치를 고치고 페이지 순서를 바꿔 게시본까지 갱신한다. 같은 글꼴·자산을 사용해 저작/수정/게시 시간, 수동 단계와 오류·복구, 원본과 결과 화면, 재사용과 편집 편의, 라이선스·필요 기능을 기록한다. 저자가 기준 도구와 필수 품질을 정하고, A+MDX와 후보별로 실제 수행한 결과를 남긴다. |
 
 전용 편집기 구현 승인에는 같은 과업에서 기존 도구에 준하는 디자인 품질·수정 편의가 입증되거나, 웹용 수식·코드·데이터 상호작용 저작에 명확한 추가 가치가 입증되어야 한다. B는 MDX 직접 저작 대비 반복 작업과 오류를 줄이고 §6의 왕복 계약을 지킬 때 범위를 정한다. C는 외부 도구와 가져오기 흐름으로 해결되지 않는 반복 정밀 작업이 확인되고, 조판·좌표·도형·게시 결과와 유지비를 저자가 수용할 때 검토한다. 이번 확인은 기존 파일과 검증기에 한정되어 제작 과업 비교 결과는 비어 있다.
@@ -328,9 +251,9 @@ Tiptap은 헤드리스 편집기라 조작 UI를 만들고, BlockNote는 기본 
 | 순서 | 범위와 의존성 | 완료 조건 |
 | --- | --- | --- |
 | **P0 · 기준선과 범위 정리** | 현재 작업 트리의 공개 대상과 기존 변경의 소유자를 확인한다. 커밋/작업 트리 검증 차이를 보존하고, 진행할 구현 diff와 데이터 정리를 분리한다. 기존 UI 문서·예산 설명의 현행화를 함께 준비한다. | 기존 실패와 이후 변경의 실패를 구분할 수 있다. 대표 경로, 브라우저 조건, 실행 명령, 적용할 문서 위치가 기록된다. 커밋 아카이브에서의 정상 검사를 다시 비교할 수 있다. |
-| **P1 · 읽기 시안과 공통 계약** | P0 표본으로 실제 폰트의 A/B, 제목·정렬, 백서 리뷰의 세로·가로·몰입 시안을 함께 본다. 같은 읽기 뷰에서 외부 슬라이드와 HTML 설명의 배치를 비교한다. 저자가 절 경계, 적용 대상을 선택한다. | 세 언어의 헤더·본문·목차, 적응형·몰입 모드의 적용 범위, 가져오기 파일럿 표본을 정한다. UI 문서에 기준을 반영한다. 일본어 태그 수정은 CSS·언어 제안·`hreflang`을 대조한다. |
-| **P2 · 적응형 리뷰와 가져오기 파일럿** | P1 선택 후 로컬 프리뷰에서 백서 리뷰의 세로·가로·몰입 보기를 구현하고, 별도로 외부 데크 하나를 같은 읽기 구조에 연결한다. 동일 읽기 루트의 진입·종료·복원을 확인한다. Chat System ERD·KOSSDA 수식·CLIP/VLM 코드로 블록을 추가 검증한다. | §8의 단일 원본·두 배치·몰입·리플로우·키보드와 가져오기·재가져오기 조건을 검증한다. `blog:validate`, `deck:validate`, 빌드, 경로·SEO·링크·검색·예산의 신규 실패가 없고, 작성·참조 문서가 기능과 일치한다. |
-| **P3 · 회귀 확인과 공개 적용** | P2의 로컬 브라우저와 자동 검사 기준을 통과한 뒤 공개 승인된 글과 데크 파생본만 게시 후보로 둔다. `academicReviews` 실데이터는 공개 승인 후 교차 검증한다. 학습 자료로 범위를 옮기면서 기존 경로와 데크 임베드 호환을 확인한다. | 네이티브/오버레이 분기·뷰포트 전환·읽기 복원과 데크 리비전·권리 검토 결과가 있다. 회귀를 기존 또는 작은 추가 검사로 포착하고 다른 도구 세션에서 근거를 이어받는다. |
+| **P1 · 본문 폭과 제목 위계** | 대표 글에서 실제 폰트의 읽기 폭과 제목 위계를 조정한다. 논문 리뷰와 학습 글도 기존 문서 세로 흐름을 사용한다. | 세 언어의 헤더·본문·목차, 좁은 화면의 리플로우와 문서 세로 탐색을 확인한다. 현행 폭은 UI 문서에 반영한다. |
+| **P2 · 넓은 시각 자료와 데크 파일럿** | Chat System ERD와 넓은 그림의 자세히 보기·캡션·출처를 비교한다. 외부 데크는 전용 뷰어에서 가져오기와 재가져오기를 별도로 확인한다. | 해당 글의 문서 흐름을 유지하고 그림의 상세 정보에 도달할 수 있다. 데크는 원본·출처·리비전과 페이지 링크를 확인한다. 관련 기존 검증으로 회귀를 찾는다. |
+| **P3 · 회귀 확인과 공개 적용** | 검증이 끝난 대상의 공개 범위를 저자와 확인한다. 전용 프레젠테이션에 전체 화면이나 탐색을 추가하는 경우 해당 뷰어에서만 검증한다. | 자동 검사와 필요한 브라우저 표본을 통과하고 기존 글·데크와의 호환 결과를 인수인계에 남긴다. |
 | **P4 · 상호작용과 도구 재검토** | 정적 파일럿 이후 SVG/D3/Three.js가 특정 독자 과업에 필요하면 위젯을 비교한다. 저작 병목이 확인되면 §8의 비교 과업과 §10의 비용 기준을 사용하고 전용 편집기 결정을 검토한다. | 정적 대안과 과업 결과·비용을 비교한다. 새 도구와 편집기를 검토했다면 제작·게시 검증 결과, 운영·라이선스·데이터 비용과 철회 경로를 기록하고 저자의 구현 결정을 받는다. |
 
 스코프가 작은 변경은 P1/P2에서 독립적으로 검토·되돌릴 수 있게 한다. 개선 신호는 반복 설명이 필요했던 질문, 재발 결함을 잡은 검사, 이미지는 보이지만 정보를 찾지 못한 사례의 해결 여부다. 문서·Skill·자동화의 개수를 세어 품질을 판단하지 않는다.
@@ -350,15 +273,20 @@ Tiptap은 헤드리스 편집기라 조작 UI를 만들고, BlockNote는 기본 
 
 일본어 HTML의 문서 언어를 `ja`로 정정했다. Pagefind가 HTML 언어별로 인덱스를 나누므로 게시글, 검색 화면과 일본어로 색인되는 페이지에 동일한 매핑을 적용했다. URL·라우트 언어·검색 필터의 `jp`는 계속 사용한다. 일본어 글꼴 선택과 링크 미리보기는 문서 언어 변경을 반영한다. [HTML 언어 선언](https://www.w3.org/International/questions/qa-html-language-declarations) · [Pagefind 다국어 인덱스](https://pagefind.app/docs/multilingual/)
 
-기준 커밋에 위 변경만 적용한 복사본에서 `blog:validate`, `build`, `routes:validate`, `seo:validate`, `search:validate`, `links:validate`가 통과했다. 이전 빌드의 HTML 경로 302개와 언어별 색인 수가 유지됐다. 일본어 색인 18개는 `jp`에서 `ja`로 바뀌었다. 로컬 Chromium에서 세 언어 게시글의 문서 언어·검색 필터와 일본어 글꼴 우선순위를 점검했다. `/jp/search/?q=Frontier`에서 일본어 백서 리뷰가 검색됐다. `astro check`의 기존 오류 14개는 파일·위치·오류 코드가 모두 같았다. 제목·본문 폭과 적응형 읽기 시안은 저자 검토 대상이다.
+기준 커밋에 위 변경만 적용한 복사본에서 `blog:validate`, `build`, `routes:validate`, `seo:validate`, `search:validate`, `links:validate`가 통과했다. 이전 빌드의 HTML 경로 302개와 언어별 색인 수가 유지됐다. 일본어 색인 18개는 `jp`에서 `ja`로 바뀌었다. 로컬 Chromium에서 세 언어 게시글의 문서 언어·검색 필터와 일본어 글꼴 우선순위를 점검했다. `/jp/search/?q=Frontier`에서 일본어 백서 리뷰가 검색됐다. `astro check`의 기존 오류 14개는 파일·위치·오류 코드가 모두 같았다.
+
+`6f3d9e0`의 읽기 시안을 동일한 웹폰트가 로드된 Chromium 라이트 테마에서 비교했다. 375 CSS px의 Astra에서 페이지 제목·첫 본문 제목·절 제목의 크기는 현행 31.5/31.5/31.5px, 시안 33.75/27/24.3px였다. 저자는 B안의 제목 위계를 선택하고 영어 본문을 600px보다 넓히도록 요청했다. 1440 CSS px에서 Chat System·영어 백서 리뷰·에세이를 600·640·660·680px로 비교했다. 640px의 줄당 문자 중앙값은 글별 70–73자, 90백분위는 75–76자였다. 600px의 중앙값은 65–67자, 기존 680px은 75–78자였다. 영어 글의 텍스트 블록에 최대 640px를 적용했다. 제목 문구·태그·앵커, 한국어·일본어의 읽기 폭, 그림·코드·표의 배치는 기존 계약을 따른다. 격리 빌드에서 콘텐츠·UI 검사가 통과했다. 최종 Chromium 표본의 320·375·1440 CSS px에서 가로 넘침 없이 제목 위계와 읽기 폭을 확인했다.
+
+### 본문 읽기 결정
+
+저자 검토 후 글에는 문서 전체의 세로 스크롤을 사용하고 본문 폭을 넓히기로 했다. 실험용 백서 읽기 모드와 내부 세로 스크롤을 제거했다. 넓은 그림 확대, 슬라이드 탐색과 몰입 보기는 자료나 전용 데크의 기능이다. 제목 위계는 B안을 유지한다. 한국어·일본어는 최대 760px, 영어는 최대 720px를 사용한다. 1440 CSS px 실제 웹폰트 대조에서 영어 Chat System과 에세이의 줄당 문자 중앙값은 640px에서 71·73자, 720px에서 82·81자였다. Astra와 일본어 백서의 760px 중앙값은 60·55자였다. 격리 빌드에서 콘텐츠·UI 검사가 통과했다. 로컬 Chromium의 대표 글에서 320·375·1440 CSS px의 페이지 세로 스크롤과 가로 넘침 여부를 확인했다. 백서 초안 미리보기에서도 기존 네 개 절을 같은 문서에서 확인했다.
 
 ## 10. Trade-offs & Open Decisions
 
 | 사용자 결정 | 권고와 비용 | 에이전트가 결정할 수 있는 일 |
 | --- | --- | --- |
-| 본문 우선 목표와 시안 | 현행 정체성을 기준으로 제목 위계부터 정리하고, 실제 폰트 확보 뒤 언어별 폭 시안을 선택한다. 폭을 줄이면 시선 이동이 줄 가능성이 있고 페이지 길이가 늘어난다. 정렬을 바꾸면 사이드바가 있는 글에서도 시작점이 달라진다. | 대표 글·CSS 후보·브라우저 샘플링과 명백한 버그의 범위를 정하고 근거를 제시한다. |
-| 가로 읽기 적용과 절 경계 | 공개 백서 리뷰 하나를 로컬 파일럿으로 선택한다. 현재 H2를 기본 경계로 사용하고, 도입·근거·해석을 나눌 필요가 있는 곳은 시안을 보고 판단한다. 초기에는 한 절씩 보이도록 하고, 긴 절 때문에 생기는 이동·여백 비용을 세로 모드와 비교한다. | 실제 읽기 프레임의 폭·높이·확대 상태에서 임계값 후보를 재현하고, 제목과 ID가 보존되는 구현 방식을 검증한다. |
-| 몰입 진입의 기본과 탐색 버튼 배치 | 네이티브 지원만으로 모바일 확대를 판단하기 어렵다. 터치 입력에서 화면 맞춤 경로를 우선하고, 네이티브 진입은 기능 지원과 사용자 선택을 기준으로 한다. 같은 루트 오버레이는 위젯 상태를 보존하고, 포커스·스크롤·이력 관리 비용이 든다. | 브라우저 지원과 요청 결과를 구분해 기록하고, 잘리지 않는 종료·목차·진행 표시를 제시한다. 로컬 브라우저의 확대와 복원 결과로 기본 경로를 제시한다. |
+| 본문 폭과 정렬 | 넓은 읽기 열과 문서 세로 흐름을 적용했다. 추가 폭·정렬 변경은 실제 글의 줄바꿈과 사이드바 배치를 보고 판단한다. | 대표 글에서 읽기 폭과 좁은 화면 리플로우를 검증한다. |
+| 발표 페이지의 탐색 | 실제 발표 표본에서 전용 뷰어의 페이지 배치와 전체 화면이 필요한지 판단한다. | 논리적 슬라이드 ID, 기존 파일 링크, 폴백과 복원 동작을 확인한다. |
 | 첫 편집 대상과 수정 범위 | ERD 표현, Astra 제목 처리, 글 유형별 편집 메모를 소규모로 검토한다. 제목과 그림 역할의 변경은 저자의 선택을 먼저 받는다. 과거 수치나 글의 주장은 당시 맥락을 남긴다. | 비공개 초안을 공개 후보에서 제외하고, 주장·출처·예시의 개선점을 줄 단위로 작성한다. |
 | 미디어·수식 투자 | 현재 경로에서 치수·상세 보기부터 해결한다. KaTeX 스타일 의존의 우선순위는 실제 글 빈도와 저자의 오프라인 읽기 필요로 정한다. 로컬 제공을 검토할 경우 자산·라이선스·CSP·버전 동기화 비용을 함께 본다. R2/에디터는 이미지 게시 비용과 저장소 성장의 근거를 따로 검토한 후 결정한다. | 동일 리소스의 변형·용량·디코딩·공간 예약 효과를 측정하고 기존 매핑과 비교한다. |
 | 프레젠테이션 저작과 파일럿 표본 | 저자가 실제 제작 도구와 비교에 사용할 원고, 공개 가능한 데크·페이지와 출처를 선택한다. 전문 편집기가 필요하다는 근거가 생기면 실제 제작 과업과 유지 범위를 기준으로 구현 여부를 결정한다. 일반 글용 로컬 편집기 판단은 해당 작성 ADR에서 따로 다룬다. | 승인된 파일의 출력·읽기 계약을 비교하고, 가져오기 변경 내역과 복구 경로를 검증한다. 좌석·라이선스·외부 저장소 사용에 따른 비용과 파일의 외부 처리 범위를 보고한다. |
@@ -380,6 +308,6 @@ Tiptap은 헤드리스 편집기라 조작 UI를 만들고, BlockNote는 기본 
 - **웹 표준 및 렌더링.** WCAG 2.2 Recommendation과 WAI의 설명, 언어 레지스트리 및 한글 조판 초안, Chrome 가이드와 구현 저장소. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation) · [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) · [KLReq](https://www.w3.org/TR/klreq/) · [언어 태그 선택](https://www.w3.org/International/questions/qa-choosing-language-tags) · [Chrome 가이드](https://developer.chrome.com/docs/modern-web-guidance) · [GitHub 구현](https://github.com/GoogleChrome/modern-web-guidance) · [DevTools](https://developer.chrome.com/docs/devtools/agents)
 - **글쓰기·연구.** 기술문서에 적용하는 Google·GitHub 지침, Minto의 방법론, 2001년 화면 읽기 실험과 2009년 시각화 검증 모형. [Google Technical Writing](https://developers.google.com/tech-writing) · [Style Guide](https://developers.google.com/style) · [Paragraph Structure](https://developers.google.com/style/paragraph-structure) · [Images](https://developers.google.com/style/images) · [GitHub Style](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide) · [Content Design](https://docs.github.com/en/contributing/writing-for-github-docs/content-design-principles) · [Content Linter](https://docs.github.com/en/contributing/collaborating-on-github-docs/using-the-content-linter) · [github/docs 코드](https://github.com/github/docs/tree/main/src/content-linter) · [Minto](https://www.barbaraminto.com/) · [Dyson & Haselgrove](https://www.renevanmaarsseveen.nl/wp-content/uploads/overig3/effectief%20lezen%20van%20scherm.pdf) · [Munzner](https://vis.csail.mit.edu/classes/6.859/readings/pdfs/Munzner-ANestedModelForVisualizationDesignAndValidation.pdf)
 - **검증과 성능.** Playwright 방법론과 Google의 실험실·필드 최적화 지침. [Playwright 화면 비교](https://playwright.dev/docs/test-snapshots) · [Playwright 접근성](https://playwright.dev/docs/accessibility-testing) · [CLS](https://web.dev/articles/optimize-cls) · [LCP](https://web.dev/articles/optimize-lcp)
-- **Adaptive Reading Architecture.** Astro 정적 콘텐츠·부분 상호작용, 웹 플랫폼 레이아웃, 프레젠테이션과 인터랙티브 글 사례를 검토했다. 구현 근거와 적용 한계는 §5에 있다. [Astro MDX](https://docs.astro.build/en/guides/integrations-guide/mdx/) · [Content Collections](https://docs.astro.build/en/guides/content-collections/) · [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap) · [Container Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries) · [reveal.js](https://revealjs.com/scroll-view/) · [Slidev](https://sli.dev/guide/) · [Distill](https://distill.pub/2020/communicating-with-interactive-articles/) · [D3](https://d3js.org/what-is-d3) · [Three.js](https://threejs.org/manual/) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **전용 프레젠테이션.** Astro 정적 콘텐츠·부분 상호작용, 웹 플랫폼 레이아웃, 프레젠테이션과 인터랙티브 글 사례를 검토했다. 구현 근거와 적용 한계는 §5에 있다. [Astro MDX](https://docs.astro.build/en/guides/integrations-guide/mdx/) · [Content Collections](https://docs.astro.build/en/guides/content-collections/) · [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap) · [Container Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries) · [reveal.js](https://revealjs.com/scroll-view/) · [Slidev](https://sli.dev/guide/) · [Distill](https://distill.pub/2020/communicating-with-interactive-articles/) · [D3](https://d3js.org/what-is-d3) · [Three.js](https://threejs.org/manual/) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 - **Immersive Presentation.** 플랫폼 계약·호환 데이터·접근성 지침을 확인했다. 로컬 수용 조건은 §8에 있다. [Fullscreen Standard](https://fullscreen.spec.whatwg.org/) · [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API) · [Screen Orientation](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Orientation_API) · [VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) · [showModal](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal) · [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events) · [History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 - **Presentation Authoring · 2026-12-06.** 제품 문서의 저작·가져오기 범위와 라이선스 조건이다. 실제 제작 품질과 효율은 §8의 과업으로 검증한다. [Figma Slides Design Mode](https://help.figma.com/hc/en-us/articles/25423848723863) · [Export](https://help.figma.com/hc/en-us/articles/24848334599447) · [Components](https://help.figma.com/hc/en-us/articles/30630178611991) · [Tiptap Editor](https://tiptap.dev/docs/editor/getting-started/overview) · [Math](https://tiptap.dev/docs/editor/extensions/nodes/mathematics) · [Tiptap 라이선스와 요금](https://tiptap.dev/feature-comparison) · [BlockNote](https://www.blocknotejs.org/docs) · [BlockNote 라이선스](https://www.blocknotejs.org/pricing) · [tldraw Snap](https://tldraw.dev/sdk-features/snapping) · [tldraw 라이선스 키](https://tldraw.dev/sdk-features/license-key) · [PDF.js](https://mozilla.github.io/pdf.js/) · [Slidev 내보내기](https://sli.dev/guide/exporting)

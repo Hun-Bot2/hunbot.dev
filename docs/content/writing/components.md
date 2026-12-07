@@ -9,7 +9,7 @@
 | `Compare` | `labelA`, `labelB`, 슬롯 `a`·`b`, 선택 `title` | 나란히 비교할 두 내용 |
 | `Example` | `label`, `tone="a"` 또는 `"b"` | 설명 사이에 분리할 비교 항목 |
 | `FolderTree` | `nodes={[{ name, children?, note? }]}`, 선택 `label` | 파일·폴더 구조 |
-| `WideFigure` | `caption`, `src`·`alt` 또는 자식 요소 | 본문보다 넓게 읽을 그림 |
+| `WideFigure` | `caption`, `src`·`alt` 또는 자식 요소. `src`와 함께 선택 `width`·`height`, `originalLabel` | 본문보다 넓게 읽을 그림. `originalLabel`을 지정하면 캡션에 원본 링크를 표시한다. |
 | `GeometricCover` | `motif`, 선택 `stage="parts"` | 본문에서 표지 모티프 변형 |
 | `Workflow` | `label`, `stages={[{ name, skills? }]}` | 순서가 있는 작업 흐름 |
 

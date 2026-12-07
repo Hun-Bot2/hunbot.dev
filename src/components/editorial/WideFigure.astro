@@ -1,13 +1,21 @@
 ---
-interface Props { src?: string; alt?: string; caption: string; }
-const { src, alt = '', caption } = Astro.props;
+interface Props {
+	src?: string;
+	alt?: string;
+	width?: number;
+	height?: number;
+	caption: string;
+	originalLabel?: string;
+}
+const { src, alt = '', width, height, caption, originalLabel } = Astro.props;
 ---
 <figure class="editorial-wide">
-	{src ? <img src={src} alt={alt} loading="lazy" decoding="async" /> : <slot />}
-	<figcaption>{caption}</figcaption>
+	{src ? <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" /> : <slot />}
+	<figcaption>{caption}{src && originalLabel && <> <a href={src}>{originalLabel}</a></>}</figcaption>
 </figure>
 <style>
 figure { margin-block:3rem; }
 img { display:block; width:100%; height:auto; }
-figcaption { max-width:680px; margin:.9rem auto 0; color:var(--secondary); font:400 .8rem/1.7 var(--font-sans); letter-spacing:0; }
+figcaption { max-width:var(--article-measure, 680px); margin:.9rem auto 0; color:var(--secondary); font:400 .8rem/1.7 var(--font-sans); letter-spacing:0; }
+.editorial-wide figcaption:has(> a) { font-size:.85rem; line-height:1.6; }
 </style>

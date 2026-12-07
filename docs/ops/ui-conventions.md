@@ -50,7 +50,7 @@ The Library's 분야 (design, code, AI engineering, data visualization, learning
 
 | Role | Font | Size |
 |---|---|---|
-| Article title (h1) | serif 400, line-height 1.3, letter-spacing -0.015em, natural wrapping (`keep-all` for ko) | `clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem)` |
+| Article title (h1) | serif 400, line-height 1.3, letter-spacing -0.015em, natural wrapping (`keep-all` for ko) | Blog and draft titles scale from 1.875rem to 2.75rem in `editorial.css`. |
 | Section heading (`.column-heading h2`) | serif 400 | 28px |
 | List/card title | serif 400 | 19-23px |
 | Lead paragraph (`.article-lead`) | serif, wraps within the header | `clamp(1.0625rem, 0.95rem + 0.6vw, 1.3rem)`, `--secondary` |
@@ -64,8 +64,11 @@ The Library's 분야 (design, code, AI engineering, data visualization, learning
 
 ## Article Reading Layout
 
-- `BlogPost.astro` uses a `.page-frame` header and a separate body grid in `editorial.css`. The reading sidebar shares the grid on wide screens and sits below the article at 1100px or less. The header and paragraph may have different left edges.
-- Direct children of blog `.prose` and the series navigation are centered at up to 680px. `.editorial-wide` can use the reading column's full width. Keep code, tables and wide diagrams within their own scroll area so the article page fits the viewport.
+- Blog posts and draft previews share one `.editorial-grid`. The title, lead, header rule, cover, section headings, and ordinary prose share the reading column's inline start. The reading sidebar sits beside the body on wide screens and below it at 1100px or less. [Layout reference](https://www.anthropic.com/research/migrating-api-to-rust)
+- The blog header title is the largest. The first body H1, top-level H2s and H3s step down in size. Headings keep their authored markup and anchor IDs.
+- Blog articles and drafts follow the page's vertical scroll. `editorial.css` caps the reading column at 760px for Korean and Japanese and 720px for English. `.editorial-wide` can use the full article grid column. A wide table or code block can scroll horizontally within its own bounds.
+- When changing the article frame, compare the title, lead, rule, and first prose paragraph in Blog Devlog 11 at 375px and 1440px. Their left edges should agree within 1 CSS px. Check Chat System when changing cover or wide-figure sizing. `npm run ui:validate` enforces the shared grid structure.
+- Mark English phrases in mixed-language prose with `<span lang="en">` when they need English pronunciation and hyphenation. Use `<wbr />` at a natural break in a long word when the browser needs an additional break opportunity.
 - `prose.css` owns the shared header and content styling for blog posts and academic reviews. `editorial.css` owns the blog and draft grid and reading width. Check both consumers when changing a shared selector.
 
 ## Motion And Hover

@@ -9,6 +9,7 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const packageJson = JSON.parse(read('package.json'));
 const header = read('src/components/Header.astro');
 const globalCss = read('src/styles/global.css');
+const blogPost = read('src/layouts/BlogPost.astro');
 
 assert.match(packageJson.scripts?.['ui:validate'] ?? '', /validate-ui\.mjs/);
 assert.match(header, /class="skip-link"/);
@@ -16,6 +17,10 @@ assert.match(header, /href="#main-content"/);
 assert.match(header, /nav\.skip/);
 assert.match(globalCss, /\.skip-link/);
 assert.match(globalCss, /:focus-visible/);
+assert.match(blogPost, /<article class="editorial-grid"[^>]*>\s*<header class="article-header">/,
+	'The blog header should use the article grid for alignment.');
+assert.equal([...blogPost.matchAll(/class="[^"]*\beditorial-grid\b[^"]*"/g)].length, 1,
+	'The blog header and body should share one article grid.');
 
 for (const lang of ['ko', 'jp', 'en']) {
 	assert.ok(ui[lang]?.['nav.skip'], `${lang} nav.skip copy is required.`);
