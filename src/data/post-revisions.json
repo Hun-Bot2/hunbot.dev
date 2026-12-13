@@ -1,0 +1,61 @@
+{
+	"minChangedLines": 8,
+	"posts": {
+		"en/product_thinking/faang": [
+			{
+				"date": "2026-09-10",
+				"added": 4,
+				"removed": 7
+			}
+		],
+		"en/technical_note/chat/chatting-system01": [
+			{
+				"date": "2026-12-07",
+				"added": 8,
+				"removed": 1
+			}
+		],
+		"ko/devlog/blog/blog_develop_01": [
+			{
+				"date": "2025-10-28",
+				"added": 17,
+				"removed": 17
+			}
+		],
+		"ko/devlog/jp_app/japan_hanashiapp_01": [
+			{
+				"date": "2026-09-10",
+				"added": 44,
+				"removed": 0
+			}
+		],
+		"ko/devlog/on-the-block/on-the-block03": [
+			{
+				"date": "2026-06-23",
+				"added": 233,
+				"removed": 246
+			}
+		],
+		"ko/product_thinking/how": [
+			{
+				"date": "2025-12-30",
+				"added": 13,
+				"removed": 10
+			}
+		],
+		"ko/review/kossda_snu01": [
+			{
+				"date": "2026-06-06",
+				"added": 226,
+				"removed": 43
+			}
+		],
+		"ko/study/astra": [
+			{
+				"date": "2026-11-18",
+				"added": 4,
+				"removed": 6
+			}
+		]
+	}
+}
