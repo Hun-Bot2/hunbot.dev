@@ -25,6 +25,14 @@ test('extractLinks finds markdown links and href attributes, not images or code'
 	assert.deepEqual(extractLinks(body).map((link) => link.href), ['/ko/blog/x/', '/ko/blog/y/']);
 });
 
+test('excerptAround keeps to the list item the link is in', () => {
+	const list = '- [첫 글](/ko/blog/a/) — 용어가 여기서 나온다\n- [둘째 자료](/ko/library/item/b/) — 방법을 먼저 본다\n';
+	assert.equal(excerptAround(list, list.indexOf('[둘째')), '둘째 자료 — 방법을 먼저 본다');
+	assert.equal(excerptAround(list, list.indexOf('[첫')), '첫 글 — 용어가 여기서 나온다');
+	const wrapped = 'A sentence that wraps\nonto a second line with [a link](https://x.dev) in it.';
+	assert.equal(excerptAround(wrapped, wrapped.indexOf('[a link')), 'A sentence that wraps onto a second line with a link in it.');
+});
+
 test('excerptAround returns the plain-text paragraph, cut to about 140 characters', () => {
 	const short = 'Before.\n\nI like [this tool](https://tool.example/) a lot.\n\nAfter.';
 	assert.equal(excerptAround(short, short.indexOf('[this')), 'I like this tool a lot.');

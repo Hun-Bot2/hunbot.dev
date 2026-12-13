@@ -87,6 +87,14 @@ export function excerptAround(markdown: string, index: number, max = EXCERPT_MAX
 	start = start === -1 ? 0 : start + 2;
 	let end = markdown.indexOf('\n\n', index);
 	if (end === -1) end = markdown.length;
+	// In a list, the paragraph is the whole list; the sentence around the link
+	// is its own item, so narrow to the line the link is on.
+	const lineStart = Math.max(start, markdown.lastIndexOf('\n', index - 1) + 1);
+	if (/^\s{0,3}(?:[-*+]|\d+\.)\s/.test(markdown.slice(lineStart, index + 1))) {
+		start = lineStart;
+		const lineEnd = markdown.indexOf('\n', index);
+		if (lineEnd !== -1 && lineEnd < end) end = lineEnd;
+	}
 	const raw = markdown.slice(start, end);
 	const paragraph = stripMarkup(raw);
 	if (paragraph.length <= max) return paragraph;
