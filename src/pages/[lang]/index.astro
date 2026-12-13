@@ -1,9 +1,10 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
-import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import { getCollection } from 'astro:content';
-import { getAllPosts } from '../../utils/blog';
+import { getAllPosts, getSeriesMap } from '../../utils/blog';
+import SeriesTimeline from '../../components/series/SeriesTimeline.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { getDocumentLanguage, useTranslations } from '../../i18n/ui';
 import type { UILanguage } from '../../i18n/ui';
@@ -20,6 +21,7 @@ import {
 	getPostsForLanguage,
 } from '../../utils/homepage';
 import { getLibraryItems } from '../../utils/library';
+import { getPortfolioUrl } from '../../utils/site-nav';
 import { getLibraryKindLabel, getLibraryTopicLabel } from '../../utils/library-labels';
 import LibraryCard from '../../components/library/LibraryCard.astro';
 import PostThumb from '../../components/blog/PostThumb.astro';
@@ -59,7 +61,22 @@ const academicReviews = getAcademicReviewsByLanguage(
 // /{lang}/library/ shows (src/utils/library.ts's getLibraryItems).
 const libraryItems = getLibraryItems(allResources, allPicks).slice(0, 3);
 
-const featuredPost = latestPosts[0];
+const aboutUrl = getPortfolioUrl(currentLang, 'about/');
+// An empty review column is not rendered; the writing then takes the full width.
+const hasReviews = academicReviews.length > 0;
+
+// The overview a first visit starts from: what is here, and how it is grouped.
+const seriesMap = getSeriesMap(allPosts, currentLang);
+const exploreUrl = `${languageBasePath}/explore/`;
+const libraryCount = getLibraryItems(allResources, allPicks).length;
+const counts = [
+	{ href: `${blogUrl}/`, text: t('home.count.posts').replace('{count}', String(posts.length)), show: posts.length > 0 },
+	{ href: exploreUrl, text: t('home.count.series').replace('{count}', String(seriesMap.lines.length + seriesMap.singles.length)), show: seriesMap.lines.length + seriesMap.singles.length > 0 },
+	{ href: `${libraryUrl}/`, text: t('home.count.library').replace('{count}', String(libraryCount)), show: libraryCount > 0 },
+].filter((count) => count.show);
+
+// The large slot is for an article; a log entry is listed like the rest.
+const featuredPost = latestPosts.find((post) => post.data.kind !== 'log') ?? latestPosts[0];
 const otherPosts = latestPosts.slice(1);
 ---
 
@@ -74,10 +91,32 @@ const otherPosts = latestPosts.slice(1);
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<div class="global-wrapper" data-is-root-path="true">
 			<main id="main-content" class="atelier-page home-page" data-pagefind-body>
-				<div class="home-primary page-frame">
+				<section class="subpage-intro home-intro">
+					<h1 class="eyebrow">{t('home.meta.title')}</h1>
+					<p>
+						{t('home.meta.description')}
+						{aboutUrl && <a href={aboutUrl} class="text-link">{t('post.about-author')}</a>}
+					</p>
+					{counts.length > 0 && (
+						<ul class="home-counts" aria-label={t('home.counts.label')}>
+							{counts.map((count) => <li><a href={count.href}>{count.text}</a></li>)}
+						</ul>
+					)}
+				</section>
+
+				{seriesMap.lines.length > 0 && (
+					<section class="home-section home-map page-frame" aria-labelledby="home-map-title">
+						<div class="column-heading">
+							<h2 id="home-map-title">{t('home.map.title')}</h2>
+							<a href={exploreUrl} class="home-link">{t('home.map.view-all')}</a>
+						</div>
+						<SeriesTimeline map={seriesMap} lang={currentLang} mapUrl={exploreUrl} labelledBy="home-map-title" />
+					</section>
+				)}
+
+				<div class:list={['home-primary', 'page-frame', { 'home-primary--solo': !hasReviews }]}>
 					<section class="home-section home-latest" aria-labelledby="home-latest-title">
 						<div class="column-heading">
 							<h2 id="home-latest-title">{t('home.latest.title')}</h2>
@@ -112,6 +151,7 @@ const otherPosts = latestPosts.slice(1);
 						)}
 					</section>
 
+					{hasReviews && (
 					<section class="home-feature-panel home-reviews" aria-labelledby="home-reviews-title">
 						<div class="column-heading">
 							<h2 id="home-reviews-title">{t('home.reviews.title')}</h2>
@@ -141,6 +181,7 @@ const otherPosts = latestPosts.slice(1);
 							<div class="home-empty">{t('home.reviews.empty')}</div>
 						)}
 					</section>
+					)}
 				</div>
 
 				<div class="home-band">
@@ -189,6 +230,7 @@ const otherPosts = latestPosts.slice(1);
 				)}
 			</main>
 		</div>
+		<SiteFooter />
 	</body>
 </html>
 
@@ -205,6 +247,76 @@ const otherPosts = latestPosts.slice(1);
 	.home-latest,
 	.home-reviews {
 		min-width: 0;
+	}
+
+	/* The page label: what this site is, in one line. */
+	.home-intro p {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 1.25rem;
+		max-width: 44rem;
+		margin: 0;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+		color: var(--secondary);
+	}
+
+	/* What the site holds, as three ways in. */
+	.home-counts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		margin: 0.6rem 0 0;
+		padding: 0;
+		list-style: none;
+		font: 400 0.75rem/1.6 var(--font-mono);
+		letter-spacing: 0.04em;
+	}
+
+	.home-counts a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
+		text-decoration-color: var(--rule);
+	}
+
+	.home-counts a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.home-map {
+		padding-top: 2rem;
+	}
+
+	.home-intro .text-link {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+		text-decoration-color: var(--rule);
+	}
+
+	/* Without a second column the newest post sits beside the list of the next
+	   ones, so the width is used by content and not by a wider line. */
+	.home-primary--solo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (min-width: 900px) {
+		.home-primary--solo .home-latest {
+			display: grid;
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+			column-gap: clamp(2rem, 4vw, 4rem);
+			align-items: start;
+		}
+
+		.home-primary--solo .home-latest > .column-heading {
+			grid-column: 1 / -1;
+		}
+
+		.home-primary--solo .home-featured {
+			grid-template-columns: 11rem minmax(0, 1fr);
+			padding-top: 0.75rem;
+		}
 	}
 
 	h3 {
@@ -240,14 +352,16 @@ const otherPosts = latestPosts.slice(1);
 
 	.home-featured-copy h3 {
 		margin-bottom: 0.75rem;
-		font: 400 clamp(1.75rem, 2.7vw, 2.5rem) / 1.12 var(--font-serif);
-		letter-spacing: -0.03em;
+		font: 700 clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem) / 1.18 var(--font-display);
+		letter-spacing: -0.028em;
 		overflow-wrap: anywhere;
-		transition: color var(--dur-2) var(--ease-standard);
+		text-wrap: balance;
 	}
 
 	.home-featured:hover h3 {
-		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.18em;
 	}
 
 	.home-featured-description {
@@ -290,7 +404,7 @@ const otherPosts = latestPosts.slice(1);
 		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
-		font: 400 1.0625rem/1.25 var(--font-serif);
+		font: 700 1.0625rem/1.25 var(--font-display);
 		transition: color var(--dur-2) var(--ease-standard);
 	}
 
@@ -323,7 +437,7 @@ const otherPosts = latestPosts.slice(1);
 	}
 
 	.home-review-row h3 {
-		font: 400 1.1875rem/1.25 var(--font-serif);
+		font: 700 1.1875rem/1.25 var(--font-display);
 		transition: color var(--dur-2) var(--ease-standard);
 	}
 
@@ -376,7 +490,7 @@ const otherPosts = latestPosts.slice(1);
 	}
 
 	.home-brief-row h3 {
-		font: 400 1.1875rem/1.25 var(--font-serif);
+		font: 700 1.1875rem/1.25 var(--font-display);
 		transition: color var(--dur-2) var(--ease-standard);
 	}
 

@@ -9,9 +9,10 @@ import vercel from '@astrojs/vercel';
 import remarkLocalizedBlogLinks from './src/utils/remark-localized-blog-links.mjs';
 import remarkEditorialComponents from './src/utils/remark-editorial-components.mjs';
 import rehypeExternalLinks from './src/utils/rehype-external-links.mjs';
+import rehypeScrollableTables from './src/utils/rehype-scrollable-tables.mjs';
 
 const remarkPlugins = [remarkLocalizedBlogLinks, remarkCjkFriendly, remarkMath];
-const rehypePlugins = [rehypeExternalLinks, [rehypeKatex, { strict: false }]];
+const rehypePlugins = [rehypeExternalLinks, rehypeScrollableTables, [rehypeKatex, { strict: false }]];
 
 export default defineConfig({
   site: 'https://hun-bot.dev',

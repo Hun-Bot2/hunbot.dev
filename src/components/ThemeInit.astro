@@ -1,4 +1,4 @@
-<meta name="theme-color" content="#f2f0e9" />
+<meta name="theme-color" content="#ffffff" />
 <script is:inline>
 	const THEME_STORAGE_KEY = 'neural-blog-theme';
 
@@ -13,7 +13,7 @@
 	function applyDocumentTheme(theme) {
 		const isDark = theme === 'dark';
 		document.documentElement.classList.toggle('dark', isDark);
-		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#282828' : '#f2f0e9');
+		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0a0a0a' : '#ffffff');
 	}
 
 	applyDocumentTheme(resolveInitialTheme());

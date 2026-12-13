@@ -42,7 +42,13 @@ const { pageId, note, entry } = Astro.props as {
 const Content = entry ? (await render(entry)).Content : null;
 
 const [resources, picks] = await Promise.all([getCollection('resources'), getCollection('picks')]);
-const item = getLibraryItems(resources, picks, lang).find((candidate) => candidate.pageId === pageId)!;
+const libraryItems = getLibraryItems(resources, picks, lang);
+const item = libraryItems.find((candidate) => candidate.pageId === pageId)!;
+// Other items of the same area, the ones on the same topic first, in the
+// Library's own order: where to go next from here.
+const sameArea = libraryItems.filter((candidate) => candidate.pageId && candidate.pageId !== pageId && candidate.area === item.area);
+const addedAt = new RegExp('^\\d{4}-\\d{2}-\\d{2}$').test(item.date) ? item.date : '';
+const related = [...sameArea.filter((candidate) => candidate.topic === item.topic), ...sameArea.filter((candidate) => candidate.topic !== item.topic)].slice(0, 4);
 // The item's own preview image, as shown in the list (owner decision 2026-10-25).
 const image = item.image.kind !== 'typographic' ? item.image : null;
 
@@ -71,6 +77,8 @@ const backlinks = await getBacklinksFor(
 	reviewedAt={note?.reviewedAt ?? null}
 	image={image}
 	backlinks={backlinks}
+	addedAt={addedAt}
+	related={related}
 >
 	{Content && <Content />}
 </LibraryItemPost>

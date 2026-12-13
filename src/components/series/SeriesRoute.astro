@@ -1,0 +1,180 @@
+---
+// A series as a route: its posts in reading order on one line, like the stops
+// of a transit line. On a post's own page the stop being read carries the
+// accent, the site's one mark for "you are here".
+// (docs/decisions/design-language-d.md, "Refinement 2026-12-13".)
+import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { formatPostDate } from '../../utils/display';
+import type { StopLink } from '../../utils/series-map';
+
+export type RouteStop = {
+	id: string;
+	title: string;
+	url: string;
+	date: Date;
+	index: number;
+	minutes?: number | null;
+	informedBy?: StopLink[];
+	informs?: StopLink[];
+};
+
+interface Props {
+	stops: RouteStop[];
+	lang: UILanguage;
+	/** The post being read, on its own page. */
+	currentId?: string;
+	label?: string;
+}
+
+const { stops, lang, currentId, label } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<ol class="route" aria-label={label}>
+	{
+		stops.map((stop) => {
+			const current = stop.id === currentId;
+			return (
+				<li class:list={['route-stop', { 'is-current': current }]}>
+					<span class="route-n" aria-hidden="true">{String(stop.index).padStart(2, '0')}</span>
+					<span class="route-mark" aria-hidden="true" />
+					<div class="route-body">
+						{current ? (
+							<span class="route-title" aria-current="page">{stop.title}</span>
+						) : (
+							<a class="route-title" href={stop.url}>{stop.title}</a>
+						)}
+						<span class="route-meta">
+							<time datetime={stop.date.toISOString().slice(0, 10)}>{formatPostDate(stop.date)}</time>
+							{stop.minutes ? ` · ${t('post.read-time').replace('{minutes}', String(stop.minutes))}` : ''}
+							{current && <span class="route-here"> · {t('series.you-are-here')}</span>}
+						</span>
+						{(stop.informedBy ?? []).map((link) => (
+							<span class="route-lineage">{t('series.informed-by')} <a href={link.url}>{link.title}</a></span>
+						))}
+						{(stop.informs ?? []).map((link) => (
+							<span class="route-lineage">{t('series.informs')} <a href={link.url}>{link.title}</a></span>
+						))}
+					</div>
+				</li>
+			);
+		})
+	}
+</ol>
+
+<style>
+	.route {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.route-stop {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1.6rem 11px minmax(0, 1fr);
+		column-gap: 0.7rem;
+		align-items: start;
+		padding-block: 0.5rem;
+	}
+
+	.route-n {
+		padding-top: 0.2rem;
+		font: 400 0.6875rem/1.5 var(--font-mono);
+		letter-spacing: 0.04em;
+		color: var(--secondary);
+		text-align: right;
+	}
+
+	/* The line runs through every stop; it starts at the first mark and ends at
+	   the last one. */
+	.route-mark {
+		position: relative;
+		align-self: stretch;
+	}
+
+	.route-mark::before {
+		content: '';
+		position: absolute;
+		top: -0.5rem;
+		bottom: -0.5rem;
+		left: 5px;
+		width: 1px;
+		background: var(--rule-strong);
+	}
+
+	.route-stop:first-child .route-mark::before {
+		top: 0.7rem;
+	}
+
+	.route-stop:last-child .route-mark::before {
+		bottom: auto;
+		height: 1.2rem;
+	}
+
+	.route-stop:only-child .route-mark::before {
+		content: none;
+	}
+
+	.route-mark::after {
+		content: '';
+		position: absolute;
+		top: 0.35rem;
+		left: 0;
+		width: 11px;
+		height: 11px;
+		box-sizing: border-box;
+		border: 1.5px solid var(--ink);
+		border-radius: 50%;
+		background: var(--paper);
+	}
+
+	.route-stop.is-current .route-mark::after {
+		border-color: var(--accent);
+		background: var(--accent);
+	}
+
+	.route-body {
+		display: grid;
+		gap: 0.1rem;
+		min-width: 0;
+	}
+
+	.route-title {
+		font: 700 0.9375rem/1.45 var(--font-sans);
+		letter-spacing: -0.01em;
+		color: var(--ink);
+		overflow-wrap: anywhere;
+	}
+
+	html:lang(ko) .route-title {
+		word-break: keep-all;
+	}
+
+	a.route-title:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	.route-meta,
+	.route-lineage {
+		font: 400 0.6875rem/1.6 var(--font-mono);
+		letter-spacing: 0.02em;
+		color: var(--secondary);
+	}
+
+	.route-here {
+		color: var(--accent);
+	}
+
+	.route-lineage a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+		text-decoration-color: var(--rule);
+	}
+
+	.route-lineage a:hover {
+		text-decoration-color: currentColor;
+	}
+</style>

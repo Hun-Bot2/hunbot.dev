@@ -1,0 +1,107 @@
+---
+// The quiet end of every page: this site's places again, the feed, the other
+// site of the same person, and the analytics setting. Same form as the
+// portfolio's footer (docs/decisions/design-language-d.md).
+import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+import { getPortfolioUrl, getPrimaryNav } from '../utils/site-nav';
+import LabSwitch from './lab/LabSwitch.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const nav = await getPrimaryNav(lang, Astro.url.pathname);
+const portfolioUrl = getPortfolioUrl(lang);
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+	<div class="page-frame site-footer-inner">
+		<nav aria-label={t('nav.footer')}>
+			<ul>
+				{nav.map((item) => (
+					<li><a href={item.href}>{t(item.labelKey)}</a></li>
+				))}
+				<li><a href={`/${lang}/search/`}>{t('nav.search')}</a></li>
+				<li><a href={`/${lang}/rss.xml`}>RSS</a></li>
+			</ul>
+			<ul>
+				{portfolioUrl && <li><a href={portfolioUrl}>{t('nav.portfolio')}</a></li>}
+				<li><a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true"> ↗</span></a></li>
+				<li><a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a></li>
+				<li><button type="button" data-consent-open>{t('consent.settings')}</button></li>
+				<li><LabSwitch /></li>
+			</ul>
+		</nav>
+		<p class="site-footer-lockup" aria-hidden="true"><span>{SITE_TITLE}</span><span>Blog</span></p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--rule);
+		color: var(--secondary);
+		font: 400 11.5px/1.5 var(--font-mono);
+	}
+
+	.site-footer-inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+		gap: 10px 28px;
+		padding-block: 28px 32px;
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 20px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	ul:first-child {
+		color: var(--ink);
+	}
+
+	a,
+	button {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		min-width: 24px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	:is(a, button):hover {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
+	}
+
+	.site-footer-lockup {
+		display: flex;
+		gap: 6px;
+		margin: 0;
+		color: var(--ink);
+	}
+
+	.site-footer-lockup span {
+		writing-mode: vertical-rl;
+	}
+
+	.site-footer-lockup span:first-child {
+		font: 700 15px/1 var(--font-sans);
+		letter-spacing: 0.04em;
+	}
+
+	.site-footer-lockup span:last-child {
+		color: var(--secondary);
+		font: 400 10.5px/1 var(--font-mono);
+		letter-spacing: 0.14em;
+	}
+</style>

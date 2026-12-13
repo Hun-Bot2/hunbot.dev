@@ -8,6 +8,10 @@
   "scripts": {
     "dev": "astro dev",
     "post:new": "node scripts/new-post.mjs",
+    "log:new": "node scripts/new-log.mjs",
+    "review:new": "node scripts/new-review.mjs",
+    "deck:slides": "node scripts/export-deck-slides.mjs",
+    "revisions:update": "node scripts/update-post-revisions.mjs",
     "post:audit": "node scripts/audit-blog-editorial.mjs",
     "test": "node --test test/*.test.mjs",
     "build": "npm run build:astro && npm run search:index",

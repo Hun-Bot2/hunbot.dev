@@ -51,7 +51,13 @@ assert.match(libraryPage, /blog-filters\.js/, 'The tabs reuse the shared filter 
 assert.doesNotMatch(libraryPage, /<LibraryFilterBar\b|<BlogFilterBar\b|<LibraryTabs\b|<SectionTabs\b|<LibraryRow\b/, 'The Library has no filter bar, view tabs or rows any more.');
 assert.match(libraryPage, /min-width: 820px[\s\S]*repeat\(3, minmax\(0, 1fr\)\)/, 'Three columns from 820px.');
 assert.match(libraryPage, /min-width: 560px[\s\S]*repeat\(2, minmax\(0, 1fr\)\)/, 'Two columns from 560px.');
-assert.doesNotMatch(libraryPage, /--content-max|repeat\(4,/, 'The Library uses the site-wide 980px frame like every other section (Content First rule 6), and has no four-column grid.');
+// In the 980px frame a card was about 310px wide. The frame is 1320px since
+// design language D, so a fourth column from 1180px keeps a card that size
+// instead of letting it grow to 425px (docs/decisions/design-language-d.md,
+// "Refinement 2026-12-13"). Never more than four, and never a frame of its own.
+assert.match(libraryPage, /min-width: 1180px[\s\S]*repeat\(4, minmax\(0, 1fr\)\)/, 'Four columns from 1180px.');
+assert.doesNotMatch(libraryPage, /--content-max|repeat\([5-9],/, 'The Library uses the site-wide frame like every other section (Content First rule 6), and has at most four columns.');
+assert.match(libraryPage, /\{t\('library\.intro'\)\}/, 'The page label carries the one line that says what the Library is.');
 assert.doesNotMatch(libraryPage, /Hero/, 'The Library hero was removed (2026-10-23, owner decision).');
 assert.match(libraryPage, /<h1 class="eyebrow">/, 'Every Library view leads with the Research-style page label.');
 assert.ok(
@@ -134,6 +140,9 @@ assert.match(itemLayout, /item\.no-note/, 'An item page without a note shows one
 assert.match(itemLayout, /aspect-ratio: 2 \/ 1/, 'The item image sits in the same 2:1 frame.');
 assert.match(itemLayout, /canonicalURL=\{canonicalURL\.href\}/, 'Item pages canonicalize to the ko page.');
 assert.match(itemLayout, /rel="noopener noreferrer"/, 'The original box is the one external link, opened safely.');
+assert.match(itemLayout, /'item-page--bare': !hasNote/, 'An item page without a note has no rail: one left edge for everything.');
+assert.match(itemLayout, /related\.map\(\(other\) => <ResourceCard\b/, 'An item page ends with other items of its area, never a dead end.');
+assert.match(itemRoute, /candidate\.area === item\.area/, 'Related items are the same declared area, nothing inferred.');
 for (const page of [
 	'src/layouts/BlogPost.astro',
 	'src/layouts/ExplainerPost.astro',
@@ -220,9 +229,9 @@ assert.doesNotMatch(sectionPage, /data\/decks/, 'Library section pages should no
 	);
 }
 
-assert.match(header, /const libraryUrl =/);
-assert.match(header, /href=\{libraryUrl\}/);
-assert.match(header, /nav\.library/);
+// The header renders the sections listed in src/utils/site-nav.ts.
+assert.match(header, /getPrimaryNav/);
+assert.match(read('src/utils/site-nav.ts'), /labelKey: 'nav\.library', path: 'library'/);
 
 assert.equal(existsSync(join(root, sectionPagePath)), true, 'Library section routes should exist.');
 assert.equal(existsSync(join(root, usefulFeedsPagePath)), false, 'Useful Feeds is part of /{lang}/library/ now (vercel.json redirects it).');

@@ -1,7 +1,7 @@
 ---
 import BaseHead from '../../../components/BaseHead.astro';
 import Header from '../../../components/Header.astro';
-import FloatingLanguagePicker from '../../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import BlogFilterBar from '../../../components/blog/BlogFilterBar.astro';
 import PostRow from '../../../components/blog/PostRow.astro';
 import '../../../styles/lists.css';
@@ -32,11 +32,12 @@ const CATEGORY_LABEL_KEYS = {
 	ai: 'blog.category-ai',
 	devlog: 'blog.category-devlog',
 	review: 'blog.category-review',
+	log: 'blog.category-log',
 	misc: 'blog.category-misc',
 } as const;
 
 const categoryCounts = getNormalizedCategoryCounts(posts);
-const categories = (['ai', 'devlog', 'review', 'misc'] as const)
+const categories = (['ai', 'devlog', 'review', 'log', 'misc'] as const)
 	.filter((key) => categoryCounts.has(key))
 	.map((key) => ({
 		value: key,
@@ -76,12 +77,12 @@ const postsByYear = posts.reduce((groups, post) => {
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="atelier-page blog-index-page">
 			{posts.length > 0 ? (
 				<Fragment>
 					<section class="subpage-intro">
 						<h1 class="eyebrow">{t('nav.blog')}</h1>
+						{series.length > 0 && <a class="text-link blog-map-link" href={`/${currentLang}/explore/`}>{t('blog.by-series')}</a>}
 					</section>
 
 					<BlogFilterBar
@@ -115,6 +116,7 @@ const postsByYear = posts.reduce((groups, post) => {
 			)}
 		</main>
 		<script type="module" src="/scripts/blog-filters.js"></script>
+		<SiteFooter />
 	</body>
 </html>
 
@@ -128,6 +130,15 @@ const postsByYear = posts.reduce((groups, post) => {
 
 	.writing-archive {
 		padding-top: 0;
+	}
+
+	/* The other way through the same posts: by series, on the map. */
+	.blog-map-link {
+		display: inline-block;
+		margin-bottom: 0.5rem;
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
+		text-decoration-color: var(--rule);
 	}
 
 	/* Quieter than the other archives: the year is a label, not a headline. */

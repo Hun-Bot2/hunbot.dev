@@ -49,29 +49,6 @@ const openGraphLocales = {
 	jp: 'ja_JP',
 	en: 'en_US',
 } as const;
-const fontFamilies = {
-	newsreader: 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap',
-	plexMono: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap',
-};
-const fontCssConfig: Record<SupportedLanguage, string[]> = {
-	ko: [
-		fontFamilies.newsreader,
-		fontFamilies.plexMono,
-		'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500&display=swap',
-		'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&display=swap',
-	],
-	jp: [
-		fontFamilies.newsreader,
-		fontFamilies.plexMono,
-		'https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap',
-		'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&display=swap',
-	],
-	en: [
-		fontFamilies.newsreader,
-		fontFamilies.plexMono,
-		'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap',
-	],
-};
 const currentLang = (explicitLang || getLangFromUrl(Astro.url)) as SupportedLanguage;
 const requestedAlternateLanguageCodes = availableLangs
 	? languageCodes.filter((code) => availableLangs.includes(code))
@@ -84,7 +61,6 @@ const ogLocale = openGraphLocales[currentLang] ?? openGraphLocales.ko;
 const ogAlternateLocales = alternateLanguageCodes
 	.filter((code) => code !== currentLang)
 	.map((code) => openGraphLocales[code]);
-const fontCssUrls = fontCssConfig[currentLang] ?? fontCssConfig.ko;
 const pathSegments = Astro.url.pathname.split('/').filter(Boolean);
 const hasLocalePrefix =
 	pathSegments.length > 0 && languageCodes.includes(pathSegments[0] as SupportedLanguage);
@@ -121,24 +97,6 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 />
 <meta name="generator" content={Astro.generator} />
 {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
-
-<!-- 다국어 폰트 로드: 최적화된 비동기 로딩 -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-{fontCssUrls.map((fontUrl) => (
-	<Fragment>
-		<link
-			rel="preload"
-			as="style"
-			href={fontUrl}
-			crossorigin
-			onload="this.onload=null;this.rel='stylesheet'"
-		/>
-		<noscript>
-			<link rel="stylesheet" href={fontUrl} />
-		</noscript>
-	</Fragment>
-))}
 
 <!-- KaTeX styles (lazy) -->
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" as="style" crossorigin />
@@ -197,13 +155,9 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 <!-- 추가 SEO 최적화 -->
 <meta name="robots" content="index, follow" />
 <meta name="googlebot" content="index, follow" />
-<meta name="theme-color" content="#f2f0e9" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#282828" media="(prefers-color-scheme: dark)" />
-<meta name="msapplication-TileColor" content="#d84e2b" />
-
-<!-- Performance optimizations -->
-<link rel="dns-prefetch" href="//fonts.googleapis.com" />
-<link rel="dns-prefetch" href="//fonts.gstatic.com" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+<meta name="msapplication-TileColor" content="#b83d1d" />
 
 <!-- Structured Data for Website -->
 <script type="application/ld+json">

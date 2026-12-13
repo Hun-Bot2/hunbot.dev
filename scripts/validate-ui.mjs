@@ -26,7 +26,43 @@ for (const lang of ['ko', 'jp', 'en']) {
 	assert.ok(ui[lang]?.['nav.skip'], `${lang} nav.skip copy is required.`);
 	assert.ok(ui[lang]?.['nav.explore'], `${lang} nav.explore copy is required.`);
 }
-assert.match(header, /nav\.explore/, 'Header should link to Explore (docs/plans/2026-10-03-explore-living-atlas.md §4.1).');
+// The header renders the sections listed in src/utils/site-nav.ts.
+const siteNav = read('src/utils/site-nav.ts');
+assert.match(header, /getPrimaryNav/, 'Header should render the primary navigation from src/utils/site-nav.ts.');
+assert.match(siteNav, /labelKey: 'nav\.explore', path: 'explore'/, 'The navigation should link to Explore (docs/plans/2026-10-03-explore-living-atlas.md §4.1).');
+assert.match(header, /aria-current=\{item\.current\}/, 'The header should mark the current section.');
+// Refinement 2026-12-13 (docs/decisions/design-language-d.md): the language
+// order, the reading measure, and the series map.
+assert.match(siteNav, /code: 'ko'[\s\S]*code: 'jp'[\s\S]*code: 'en'/, 'The language switch is ordered Korean, Japanese, English.');
+const tokens = read('src/styles/tokens.css');
+assert.match(tokens, /--measure: 800px;\s*--prose-size: 18px;/, 'The reading measure and the text size are set together (about 44 Korean characters a line).');
+assert.match(tokens, /html:lang\(en\) \{\s*--measure: 720px;\s*--prose-size: 20px;/, 'English keeps under 80 characters a line.');
+assert.match(read('src/styles/prose.css'), /\.prose \{[^}]*font-size: var\(--prose-size\)/, 'The prose size comes from the token that is set with the measure.');
+const explorePage = read('src/pages/[lang]/explore.astro');
+assert.ok(
+	explorePage.indexOf('<SeriesTimeline') > -1 && explorePage.indexOf('<SeriesTimeline') < explorePage.indexOf('<SeriesRoute') && explorePage.indexOf('<SeriesRoute') < explorePage.indexOf('<KnowledgeGraph'),
+	'Explore: the overview first, then each series as a route, then the relationship map.',
+);
+assert.match(explorePage, /<h1 class="eyebrow kg-title">/, 'Explore leads with the same page label as every other section.');
+assert.match(blogPost, /<SeriesRoute\b[^>]*currentId=\{postId\}/, 'A post in a series shows the whole route with its own stop marked.');
+assert.match(read('src/components/series/SeriesRoute.astro'), /aria-current="page"/, 'The stop being read is marked for assistive technology, not by colour alone.');
+assert.match(read('src/pages/[lang]/index.astro'), /<SeriesTimeline\b/, 'The home page opens with the overview of what the blog holds.');
+// Lab mode (docs/features/lab-mode.md): off costs nothing, and the page under it is unchanged.
+const labSwitch = read('src/components/lab/LabSwitch.astro');
+assert.match(labSwitch, /await import\('\.\.\/\.\.\/lab\/timeline-field\.js'\)/, 'The WebGPU piece is a separate chunk, imported only when the switch is on.');
+assert.doesNotMatch(labSwitch, /^import .*timeline-field/m, 'The WebGPU piece must never be a static import.');
+assert.match(labSwitch, /role="switch"/, 'Lab mode is a real switch.');
+assert.match(labSwitch, /prefers-reduced-motion: reduce/, 'Lab mode honours reduced motion.');
+const timeline = read('src/components/series/SeriesTimeline.astro');
+assert.match(timeline, /<canvas class="tl-lab" data-lab-canvas aria-hidden="true" hidden>/, 'The lab canvas is hidden until the reader turns Lab mode on.');
+assert.match(timeline, /\.tl-lab \{[^}]*pointer-events: none/, 'The lab canvas takes no pointer events: every dot stays a link.');
+assert.doesNotMatch(read('vercel.json'), /wasm-unsafe-eval/, 'Lab mode needs no WebAssembly exception in the CSP.');
+// Type per language (design-language-d.md, Refinement 2026-12-13 #8).
+const globalType = read('src/styles/global.css');
+assert.match(globalType, /font-synthesis-style: none/, 'Hangul and kana are never slanted.');
+assert.match(globalType, /word-break: auto-phrase/, 'Short Japanese text breaks between phrases.');
+assert.match(tokens, /html:lang\(ja\) \{\s*--measure: 40em;/, 'Japanese keeps 40 characters a line.');
+assert.doesNotMatch(read('src/utils/series-map.ts'), /from 'astro:content'|\.tags\b/, 'The series map reads declared series, order, dates and informedBy only; nothing is inferred from tags.');
 
 const pagesWithHeader = [
 	'src/layouts/BlogPost.astro',

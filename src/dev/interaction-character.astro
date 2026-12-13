@@ -1,6 +1,5 @@
 ---
 import BlogFilterBar from '../components/blog/BlogFilterBar.astro';
-import FloatingLanguagePicker from '../components/FloatingLanguagePicker.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/tokens.css';
@@ -33,7 +32,6 @@ const groups = [{
    <h1>캐릭터 인터랙션 시안</h1>
    <p>필터, 목차, 지구본을 열어 보세요. 지구본에서는 언어 선택에 따라 인사가 바뀝니다.</p>
    <BlogFilterBar lang="ko" groups={groups} storageKey="hunbot-draft-character-filter" totalCount={posts.length} />
-   <FloatingLanguagePicker />
    <TableOfContents lang="ko" />
    <article class="prose">
     <h2 id="preview-list">글 목록</h2>
@@ -190,7 +188,7 @@ const groups = [{
 
 <style>
  .character-preview { padding-block: 9rem 4rem; }
- .character-preview h1 { margin-block: .75rem; font: 600 clamp(1.7rem, 4vw, 2.375rem)/1.18 var(--font-serif); }
+ .character-preview h1 { margin-block: .75rem; font: 600 clamp(1.7rem, 4vw, 2.375rem)/1.18 var(--font-display); }
  .character-preview article { margin-top: 4rem; }
  .character-preview :global(#toc-trigger) { top: 18rem; }
  #panel-character { position: fixed; z-index: 96; width: 48px; height: 36px; pointer-events: none; }

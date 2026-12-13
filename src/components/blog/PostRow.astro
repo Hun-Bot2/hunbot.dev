@@ -5,7 +5,8 @@
 // Row styles: src/styles/entry-list.css.
 import PostThumb from './PostThumb.astro';
 import type { CollectionEntry } from 'astro:content';
-import { getBlogUrlFromId } from '../../utils/blog-routing';
+import { getBlogLanguageFromId, getBlogUrlFromId } from '../../utils/blog-routing';
+import { useTranslations, type UILanguage } from '../../i18n/ui';
 import { normalizeCategory } from '../../utils/blog';
 import { formatPostDate } from '../../utils/display';
 
@@ -21,6 +22,7 @@ const { post, categoryLabels, seriesNames } = Astro.props;
 const category = normalizeCategory(post.data.category);
 const series = post.data.series?.trim() ?? '';
 const shownSeries = seriesNames.has(series) ? series : '';
+const stageLabel = post.data.stage ? useTranslations(getBlogLanguageFromId(post.id) as UILanguage)(`stage.${post.data.stage}`) : '';
 ---
 
 <li
@@ -30,13 +32,15 @@ const shownSeries = seriesNames.has(series) ? series : '';
 	data-post-series={series}
 >
 	<a class="entry entry--post" href={getBlogUrlFromId(post.id)}>
-		<PostThumb post={post} sizes="84px" class="entry-thumb" />
+		{post.data.kind === 'log'
+			? <span class="entry-thumb entry-thumb--log" aria-hidden="true">LOG</span>
+			: <PostThumb post={post} sizes="84px" class="entry-thumb" />}
 		{/* The year is the section heading above, so the row carries month.day only. */}
 		<time class="entry-lead" datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate).slice(5)}</time>
 		<span class="entry-body">
 			<span class="entry-title">{post.data.title}</span>
 			{post.data.description && <span class="entry-desc">{post.data.description}</span>}
-			<span class="entry-meta">{categoryLabels[category] ?? category}{shownSeries && <Fragment> · {shownSeries}</Fragment>} <span class="entry-arrow" aria-hidden="true">→</span></span>
+			<span class="entry-meta">{categoryLabels[category] ?? category}{shownSeries && <Fragment> · {shownSeries}</Fragment>}{stageLabel && <Fragment> · {stageLabel}</Fragment>} <span class="entry-arrow" aria-hidden="true">→</span></span>
 		</span>
 	</a>
 </li>

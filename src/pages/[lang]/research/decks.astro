@@ -8,7 +8,7 @@
 // redirects here (vercel.json).
 import BaseHead from '../../../components/BaseHead.astro';
 import Header from '../../../components/Header.astro';
-import FloatingLanguagePicker from '../../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import LibraryIcon from '../../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../../components/library/LibraryPageStyles.astro';
 import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
@@ -112,7 +112,6 @@ const deckGroups = [
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="atelier-page" data-pagefind-body>
 			<section class="subpage-intro">
 				<a href={researchUrl} class="intro-back">
@@ -279,5 +278,6 @@ const deckGroups = [
 				updateDeckSlide(0);
 			}
 		</script>
+		<SiteFooter />
 	</body>
 </html>

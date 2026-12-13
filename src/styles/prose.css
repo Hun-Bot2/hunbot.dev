@@ -15,51 +15,61 @@
 }
 
 .article-page .language-suggestion {
-	margin-top: 1.25rem;
+	margin-top: 0;
 }
 
 /* The title is the largest type on the page: its minimum (2rem) stays above the
    .prose h2 maximum (2.125rem at 16px root, 1.75rem-clamp on phones), so the
    hierarchy holds at every width. */
 .article-header {
-	padding: 1.5rem 0 1rem;
+	padding: 1.5rem 0 1.25rem;
 	border-bottom: 1px solid var(--rule-strong);
 }
 
+/* The title is the largest type on the page, set like the portfolio's headings:
+   bold, tight, balanced over its lines. */
 .article-title {
+	max-width: 24em;
 	margin: 0 0 1rem;
-	font: 400 clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem) / 1.3 var(--font-serif);
-	letter-spacing: -0.015em;
+	font: 700 clamp(1.75rem, 1.15rem + 2.2vw, 2.875rem) / 1.14 var(--font-display);
+	letter-spacing: -0.03em;
 	overflow-wrap: break-word;
-	text-wrap: wrap;
+	text-wrap: balance;
 }
 
-/* CJK glyphs need more line height than the Latin display setting. */
+/* CJK glyphs fill the em box: more line height, less tightening. */
 html:lang(ko) .article-title {
+	line-height: 1.24;
 	word-break: keep-all;
+}
+
+html:lang(ja) .article-title {
+	line-height: 1.28;
+	letter-spacing: 0;
+	font-feature-settings: "palt";
 }
 
 @media (min-width: 640px) {
 	.article-header {
-		padding-top: 2.5rem;
+		padding-top: 2.25rem;
 	}
 }
 
 .article-lead {
-	max-width: 100%;
-	margin: 0 0 .75rem;
-	font: 400 clamp(1.0625rem, 0.95rem + 0.6vw, 1.3rem) / 1.6 var(--font-serif);
+	max-width: var(--measure);
+	margin: 0 0 1rem;
+	font: 400 clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem) / 1.55 var(--font-sans);
 	color: var(--secondary);
+	text-wrap: pretty;
 }
 
-html:lang(ko) .article-lead {
-	word-break: keep-all;
+/* The title follows at once, so the trail stops at the section. */
+.article-header .breadcrumb li:has(> [aria-current="page"]) {
+	display: none;
 }
 
-/* CJK characters are about twice as wide as the "0" that ch measures. */
-html:lang(ko) .article-lead,
-html:lang(ja) .article-lead {
-	max-width: 100%;
+.article-header .breadcrumb {
+	margin-bottom: 1rem;
 }
 
 .article-meta {
@@ -68,110 +78,361 @@ html:lang(ja) .article-lead {
 	align-items: center;
 	gap: 0.4rem 1.5rem;
 	font: 400 0.75rem / 1.6 var(--font-mono);
-	letter-spacing: 0.06em;
+	letter-spacing: 0.02em;
 	color: var(--secondary);
 }
 
 .article-meta a {
 	text-decoration: underline;
 	text-underline-offset: 0.25em;
-	text-decoration-color: var(--rule-strong);
+	text-decoration-color: var(--rule);
 }
 
 .article-meta a:hover {
-	color: var(--accent);
+	color: var(--ink);
+	text-decoration-color: currentColor;
+}
+
+.article-stage {
+	padding: 0.05rem 0.45rem;
+	border: 1px solid var(--rule);
+}
+
+/* Revision history: closed by default, so the header stays one line. */
+.article-revisions {
+	flex-basis: auto;
+}
+
+.article-revisions summary {
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+	text-decoration-color: var(--rule);
+}
+
+.article-revisions summary:hover {
+	color: var(--ink);
+}
+
+.article-revisions[open] {
+	flex-basis: 100%;
+}
+
+.article-revisions ol {
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.article-revisions li {
+	display: flex;
+	gap: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.article-revisions p {
+	margin: 0.4rem 0 0;
+	font-family: var(--font-sans);
+	letter-spacing: 0;
+	color: var(--faint);
 }
 
 .article-tags {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: 0.4rem;
 	margin: 0.9rem 0 0;
 	padding: 0;
 	list-style: none;
 }
 
 .article-hero {
-	margin: 1.75rem auto 0;
+	margin: 1.75rem 0 0;
 }
 
 .article-hero img {
 	display: block;
-	width: 100%;
+	width: auto;
+	height: auto;
+	max-width: 100%;
 	max-height: 70vh;
 	border-radius: 0;
-	object-fit: contain;
 }
 
-.article-canvas {
-	margin-top: 1.5rem;
-}
-
-/* One container (the page-frame width) for header, body and wide content. The
-   prose, series nav and feedback box all fill it and share one left and right
-   edge. */
 .article-main {
 	min-width: 0;
 }
 
-/* ── Floating table of contents (blog and review posts) ── */
-
-.article-toc-title {
-	margin: 0 0 0.5rem;
-	padding-bottom: 0.6rem;
-	border-bottom: 1px solid var(--rule-strong);
-	font: 400 0.6875rem / 1.45 var(--font-mono);
-	letter-spacing: 0.09em;
-	text-transform: uppercase;
-	color: var(--secondary);
+/* Academic reviews and Library items: the same rail and text edge as a post. */
+.article-canvas {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-top: 2rem;
 }
 
-.article-toc ul {
+@media (min-width: 1180px) {
+	.article-canvas {
+		grid-template-columns: var(--rail) minmax(0, 1fr);
+		column-gap: var(--rail-gap);
+	}
+
+	/* The text is always the second column, whether or not a table of contents
+	   was rendered (one that hides itself must not hand its column to the text). */
+	.article-canvas > .article-toc {
+		grid-column: 1;
+	}
+
+	.article-canvas > .article-main {
+		grid-column: 2;
+	}
+
+	.article-page > article > :is(.article-header, .review-paper-meta).page-frame {
+		padding-left: calc(var(--rail) + var(--rail-gap));
+	}
+}
+
+/* ── On this page (src/components/TableOfContents.astro) ───── */
+
+.article-toc {
+	min-width: 0;
+	margin-top: 1.25rem;
+	border-bottom: 1px solid var(--rule);
+}
+
+.article-toc-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	font: 400 0.6875rem / 1.45 var(--font-mono);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--secondary);
+	cursor: pointer;
+	list-style: none;
+}
+
+.article-toc-title::-webkit-details-marker {
+	display: none;
+}
+
+.article-toc-title::after {
+	content: "+";
+	font-size: 0.875rem;
+	color: var(--ink);
+}
+
+.article-toc details[open] > .article-toc-title::after {
+	content: "\2212";
+}
+
+.article-toc ol {
 	margin: 0;
-	padding: 0;
+	padding: 0 0 0.75rem;
 	list-style: none;
 }
 
 .toc-link {
 	display: block;
-	padding: 0.4rem 0;
+	padding: 0.4rem 0 0.4rem 0.75rem;
+	border-left: 1px solid var(--rule);
 	font-size: 0.8125rem;
-	line-height: 1.45;
+	line-height: 1.4;
 	color: var(--secondary);
 	overflow-wrap: anywhere;
 	text-decoration: none;
 }
 
-.toc-link:hover,
+.toc-link:hover {
+	color: var(--ink);
+}
+
+/* The section being read: ink, and the one accent mark. */
 .toc-link.active {
-	color: var(--accent);
-}
-
-/* Size scale by heading level: h1 15 / h2 14 / h3 13 / h4+ 12px. */
-.toc-h1 {
-	font-size: 0.9375rem;
-	font-weight: 500;
-}
-
-.toc-h2 {
-	font-size: 0.875rem;
+	border-left: 2px solid var(--accent);
+	padding-left: calc(0.75rem - 1px);
+	color: var(--ink);
 }
 
 .toc-h3 {
-	padding-left: 0.75rem;
+	padding-left: 1.5rem;
 }
 
-.toc-h4,
-.toc-h5,
-.toc-h6 {
-	font-size: 0.75rem;
-	padding-left: 1.25rem;
+.toc-link.toc-h3.active {
+	padding-left: calc(1.5rem - 1px);
+}
+
+@media (min-width: 1180px) {
+	.article-toc {
+		position: sticky;
+		top: calc(var(--header-height) + 1.5rem);
+		align-self: start;
+		max-height: calc(100vh - var(--header-height) - 3rem);
+		margin-top: 2rem;
+		border-bottom: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+
+	.article-toc-title {
+		min-height: 0;
+		margin-bottom: 0.6rem;
+		cursor: default;
+		pointer-events: none;
+	}
+
+	.article-toc-title::after {
+		content: none !important;
+	}
+
+	.toc-link {
+		padding-block: 0.3rem;
+		font-size: 0.78125rem;
+	}
+}
+
+.article-byline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 1.25rem;
+	margin: 3.5rem 0 0;
+	padding-top: 0.9rem;
+	border-top: 1px solid var(--rule-strong);
+	font: 400 0.75rem / 1.6 var(--font-mono);
+	color: var(--secondary);
+}
+
+.article-byline strong {
+	font: 700 0.875rem / 1.4 var(--font-sans);
+	color: var(--ink);
+}
+
+.article-byline a {
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+	text-decoration-color: var(--rule);
+}
+
+.article-byline a:hover {
+	color: var(--ink);
+	text-decoration-color: currentColor;
+}
+
+/* ── The post's place in its series (under the title) ──────── */
+
+/* One mark per part in reading order; the part being read carries the accent. */
+.series-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 1.1rem;
+	margin-top: 1.1rem;
+	font: 400 0.75rem / 1.6 var(--font-mono);
+	letter-spacing: 0.02em;
+	color: var(--secondary);
+}
+
+.series-strip p {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	margin: 0;
+}
+
+.series-strip p a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 0.3em;
+	text-decoration-color: var(--rule);
+}
+
+.series-strip p a:hover {
+	text-decoration-color: currentColor;
+}
+
+.series-strip ol {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.series-strip-stop {
+	position: relative;
+	display: block;
+	width: 24px;
+	height: 28px;
+}
+
+/* The line through the marks; it stops at the first and the last. */
+.series-strip-stop::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: var(--rule-strong);
+}
+
+.series-strip li:first-child .series-strip-stop::before {
+	left: 50%;
+}
+
+.series-strip li:last-child .series-strip-stop::before {
+	right: 50%;
+}
+
+.series-strip-stop::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 10px;
+	height: 10px;
+	box-sizing: border-box;
+	border: 1.5px solid var(--ink);
+	border-radius: 50%;
+	background: var(--paper);
+	transform: translate(-50%, -50%);
+	transition: transform var(--dur-2) var(--ease-spring);
+}
+
+a.series-strip-stop:hover::after {
+	background: var(--ink);
+	transform: translate(-50%, -50%) scale(1.3);
+}
+
+.series-strip-stop[aria-current]::after {
+	width: 12px;
+	height: 12px;
+	border-color: var(--accent);
+	background: var(--accent);
 }
 
 /* ── Blocks under the prose: series navigation ─────────────── */
 
+.series-nav-route {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: start;
+	margin-bottom: 1rem;
+	padding-bottom: 1.1rem;
+	border-bottom: 1px solid var(--rule);
+}
+
+.series-nav-route .text-link {
+	margin-left: 3rem;
+	text-decoration: underline;
+	text-underline-offset: 0.3em;
+	text-decoration-color: var(--rule);
+}
+
 .series-nav {
-	margin-top: 4rem;
+	margin-top: 3rem;
 	padding-top: 1rem;
 	border-top: 1px solid var(--rule-strong);
 }
@@ -199,7 +460,8 @@ html:lang(ja) .article-lead {
 
 .series-nav-link strong {
 	display: block;
-	font: 400 1.25rem / 1.3 var(--font-serif);
+	font: 700 1.0625rem / 1.35 var(--font-display);
+	letter-spacing: -0.01em;
 }
 
 .series-nav-link:hover strong {
@@ -231,16 +493,76 @@ html:lang(ja) .article-lead {
 
 /* ── .prose ────────────────────────────────────────────────── */
 
+/* Size and leading follow the evidence in docs/decisions/design-language-d.md:
+   larger text reads better on screen, and leading past about 1.8 stops helping.
+   The size comes from tokens.css with the measure, so the two change together. */
 .prose {
 	min-width: 0;
-	font-size: 17px;
-	line-height: 1.85;
+	font-size: var(--prose-size);
+	line-height: 1.8;
 	overflow-wrap: break-word;
 }
 
 html:lang(en) .prose {
-	font-size: 18px;
-	line-height: 1.8;
+	line-height: 1.7;
+}
+
+/* Apple SD Gothic Neo and Malgun Gothic are spaced for small interface text;
+   at reading size a hair of tightening closes the gaps inside a word so the
+   word spaces read as the breaks. (Convention among Korean typesetters, not a
+   measured result.) Japanese is set solid, as JLREQ has it. */
+html:lang(ko) .prose {
+	letter-spacing: -0.01em;
+}
+
+html:lang(ko) .prose :is(pre, code, kbd, samp, .katex) {
+	letter-spacing: 0;
+}
+
+/* Running text: the last lines of a paragraph are set together, so it does not
+   end on one stranded word. Headings are short: their lines are evened out. */
+.prose :is(p, li, dd, blockquote, figcaption) {
+	text-wrap: pretty;
+}
+
+.prose :where(h1, h2, h3, h4) {
+	text-wrap: balance;
+}
+
+/* On a phone an English line holds about 36 characters, and one long word can
+   leave a third of a line empty. Words of eight letters or more may hyphenate
+   there; code and addresses never do. */
+@media (max-width: 540px) {
+	html:lang(en) .prose :is(p, li) {
+		hyphens: auto;
+		hyphenate-limit-chars: 8 4 4;
+	}
+
+	html:lang(en) .prose :is(code, kbd, samp, a[href^="http"]) {
+		hyphens: manual;
+	}
+}
+
+/* Text keeps the reading measure. */
+.prose > * {
+	max-width: var(--measure);
+}
+
+/* Content that is not running text may use the whole content column. Code,
+   tables and equations take only the width they need: a short block stays on
+   the measure, a long one grows to the right, and past the column it scrolls
+   inside its own box. */
+.prose > :is(pre, figure, iframe, video),
+.prose > :is(.table-scroll, .katex-display, .editorial-wide, .editorial-compare, .editorial-workflow, .folder-tree),
+.prose > p:has(> img) {
+	max-width: 100%;
+}
+
+.prose > pre,
+.prose > .table-scroll,
+.prose > .katex-display {
+	width: fit-content;
+	min-width: min(100%, var(--measure));
 }
 
 .prose > :first-child {
@@ -254,6 +576,7 @@ html:lang(en) .prose {
 
 .prose p {
 	margin: 0 0 1.25em;
+	line-height: inherit; /* the element rule in global.css would set 1.625 */
 }
 
 .prose :is(p, li) span[lang]:lang(en) {
@@ -267,22 +590,23 @@ html:lang(en) .prose {
 	margin-bottom: 0.5em;
 }
 
+/* Three steps under the title; each is bold, so size alone separates them. */
 .prose h1,
 .prose h2 {
-	margin: 40px 0 12px;
-	font: 400 clamp(1.75rem, 3.2vw, 2.125rem) / 1.2 var(--font-serif);
+	margin: 2.6em 0 0.6em;
+	font: 700 clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem) / 1.3 var(--font-display);
 	letter-spacing: -0.02em;
 }
 
 .prose h3 {
-	margin: 28px 0 10px;
-	font: 400 1.4375rem / 1.3 var(--font-serif);
-	letter-spacing: -0.01em;
+	margin: 2em 0 0.5em;
+	font: 700 1.1875rem / 1.35 var(--font-display);
+	letter-spacing: -0.012em;
 }
 
 .prose :where(h4, h5, h6) {
-	margin: 24px 0 8px;
-	font: 600 1.125rem / 1.4 var(--font-sans);
+	margin: 1.6em 0 0.4em;
+	font: 700 1rem / 1.45 var(--font-sans);
 	letter-spacing: 0;
 }
 
@@ -292,6 +616,13 @@ html:lang(en) .prose {
 
 html:lang(ko) .prose :where(h1, h2, h3, h4, h5, h6) {
 	word-break: keep-all;
+}
+
+/* Tightening without proportional metrics crushes kana: Japanese headings use
+   the font's own proportional widths instead, like the title. */
+html:lang(ja) .prose :where(h1, h2, h3) {
+	letter-spacing: 0;
+	font-feature-settings: "palt";
 }
 
 .prose :is(ul, ol) {
@@ -324,8 +655,8 @@ html:lang(ko) .prose :where(h1, h2, h3, h4, h5, h6) {
 .prose blockquote {
 	margin: 1.5em 0;
 	padding: 0.1em 0 0.1em 1em;
-	border-left: 2px solid var(--accent);
-	font-weight: 500;
+	border-left: 2px solid var(--ink);
+	font-weight: 400;
 	line-height: 1.75;
 	color: var(--ink);
 }
@@ -356,7 +687,7 @@ html:lang(ko) .prose :where(h1, h2, h3, h4, h5, h6) {
 }
 
 .prose a:not(.toc-link, .presentation-action):hover {
-	color: var(--accent);
+	text-decoration-thickness: 2px;
 	text-decoration-color: currentColor;
 }
 
@@ -372,22 +703,40 @@ html:lang(ko) .prose :where(h1, h2, h3, h4, h5, h6) {
 /* Code */
 .prose :not(pre) > code {
 	padding: 0.1em 0.35em;
-	border-radius: 2px;
+	border-radius: 0;
 	background: var(--paper-deep);
-	font: 400 0.88em var(--font-mono);
+	font: 400 0.9em var(--font-mono);
 	overflow-wrap: anywhere;
 }
 
 .prose pre {
-	max-width: 100%;
-	margin: 2em 0;
-	padding: 1.1rem 1.25rem;
+	box-sizing: border-box;
+	margin: 1.75em 0;
+	padding: 1rem 1.25rem;
 	border: 0;
-	border-top: 1px solid var(--rule-strong);
 	border-radius: 0;
 	background: var(--paper-deep) !important; /* beats Shiki's inline --shiki-*-bg */
 	overflow-x: auto;
-	font: 400 0.8125rem / 1.7 var(--font-mono);
+	font: 400 0.84375rem / 1.65 var(--font-mono);
+	tab-size: 2;
+}
+
+/* A block that scrolls sideways takes keyboard focus, so the focus has to show. */
+.prose :is(pre, .table-scroll):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+/* On a phone a code block runs to both screen edges: every pixel of width is
+   a character that does not need scrolling. */
+@media (max-width: 720px) {
+	.prose > pre {
+		width: auto;
+		min-width: 0;
+		max-width: none;
+		margin-inline: calc(-1 * var(--gutter));
+		padding-inline: var(--gutter);
+	}
 }
 
 .prose pre code {
@@ -402,20 +751,34 @@ html.dark .prose .astro-code span {
 	color: var(--shiki-dark) !important;
 }
 
-/* Tables */
-.prose table {
-	display: block;
-	width: 100%;
-	margin: 2em 0;
+/* Tables. The wrapper (src/utils/rehype-scrollable-tables.mjs) scrolls; the
+   table keeps its own layout and is as wide as its content asks for. */
+.prose .table-scroll {
+	margin: 1.75em 0;
 	overflow-x: auto;
-	font-size: 0.9375rem;
-	line-height: 1.6;
 }
 
-@media (min-width: 640px) {
-	.prose table {
-		display: table;
-	}
+.prose table {
+	width: 100%;
+	margin: 0;
+	border-top: 1px solid var(--rule-strong);
+	font-size: 0.9375rem;
+	line-height: 1.55;
+	font-variant-numeric: tabular-nums;
+}
+
+.prose > .table-scroll > table {
+	width: max-content;
+	min-width: 100%;
+	max-width: none;
+}
+
+.prose > .table-scroll > table :is(th, td) {
+	max-width: 28em;
+}
+
+.prose :is(th, td):first-child {
+	padding-left: 0;
 }
 
 .prose th,
@@ -428,16 +791,27 @@ html.dark .prose .astro-code span {
 
 .prose th {
 	border-bottom-color: var(--rule-strong);
-	font: 500 0.75rem / 1.4 var(--font-mono);
-	letter-spacing: 0.06em;
+	font: 400 0.71875rem / 1.4 var(--font-mono);
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--secondary);
+	white-space: nowrap;
 }
 
-/* Images and figures: no rounding, no shadow. */
+/* Images and figures: no rounding, no shadow. A picture standing alone may be
+   wider than the text, up to its own size, and never taller than the window. */
 .prose img {
 	border-radius: 0;
 	box-shadow: none;
+}
+
+.prose > p > img:only-child,
+.prose > figure > img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: min(86vh, 900px);
 }
 
 .prose figure {
@@ -445,20 +819,28 @@ html.dark .prose .astro-code span {
 }
 
 .prose figcaption {
+	max-width: var(--measure);
 	margin-top: 0.6rem;
-	font: 400 0.6875rem / 1.5 var(--font-mono);
-	letter-spacing: 0.06em;
+	font: 400 0.75rem / 1.55 var(--font-mono);
+	letter-spacing: 0.02em;
 	color: var(--secondary);
 }
 
 /* KaTeX */
+/* A display equation is centred on the reading measure; one wider than that
+   grows to the right and, past the column, scrolls inside its own box. */
 .prose .katex-display {
-	max-width: 100%;
+	display: block;
+	box-sizing: border-box;
 	margin: 1.5em 0;
-	padding: 0.25em 0;
+	padding: 0.35em 0;
 	overflow-x: auto;
 	overflow-y: hidden;
 	text-align: center;
+}
+
+.prose .katex {
+	font-size: 1.12em;
 }
 
 .prose .footnotes {
@@ -467,8 +849,4 @@ html.dark .prose .astro-code span {
 	border-top: 1px solid var(--rule);
 	font-size: 0.92em;
 	color: var(--secondary);
-}
-
-.article-tags .chip {
-	color: var(--accent);
 }

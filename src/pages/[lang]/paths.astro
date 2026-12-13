@@ -1,7 +1,7 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
-import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import LibraryIcon from '../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../components/library/LibraryPageStyles.astro';
 import { getAllPosts } from '../../utils/blog';
@@ -45,7 +45,6 @@ const visiblePaths = getVisibleLearningPaths(learningPaths, allPosts, lang).map(
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="atelier-page" data-pagefind-body>
 			<section class="subpage-intro">
 				<h1 class="eyebrow">{t('paths.title')}</h1>
@@ -85,5 +84,6 @@ const visiblePaths = getVisibleLearningPaths(learningPaths, allPosts, lang).map(
 				</section>
 			</div>
 		</main>
+		<SiteFooter />
 	</body>
 </html>

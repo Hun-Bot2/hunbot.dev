@@ -1,7 +1,7 @@
 ---
 import BaseHead from '../../../../components/BaseHead.astro';
 import Header from '../../../../components/Header.astro';
-import FloatingLanguagePicker from '../../../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../../../components/SiteFooter.astro';
 import LibraryIcon from '../../../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../../../components/library/LibraryPageStyles.astro';
 import PaperRow from '../../../../components/research/PaperRow.astro';
@@ -79,7 +79,6 @@ function getRowProps(paper: (typeof papers)[number]) {
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="atelier-page" data-pagefind-body>
 			<section class="subpage-intro">
 				<a href={researchUrl} class="intro-back">
@@ -145,5 +144,6 @@ function getRowProps(paper: (typeof papers)[number]) {
 				)}
 			</div>
 		</main>
+		<SiteFooter />
 	</body>
 </html>

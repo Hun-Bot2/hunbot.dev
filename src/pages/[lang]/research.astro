@@ -1,7 +1,7 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
-import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import LibraryIcon from '../../components/library/LibraryIcon.astro';
 import LibraryPageStyles from '../../components/library/LibraryPageStyles.astro';
 import PaperRow from '../../components/research/PaperRow.astro';
@@ -105,7 +105,6 @@ const formatItemCount = (count: number) => t('library.item-count').replace('{cou
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="atelier-page" data-pagefind-body>
 			<section class="subpage-intro">
 				<h1 class="eyebrow">{t('research.title')}</h1>
@@ -306,5 +305,6 @@ const formatItemCount = (count: number) => t('library.item-count').replace('{cou
 				)}
 			</div>
 		</main>
+		<SiteFooter />
 	</body>
 </html>

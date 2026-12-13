@@ -1,26 +1,29 @@
 /*
-  Atelier design tokens (docs/plans/2026-10-03-atelier-redesign.md §3.1).
+  Design tokens. Values follow Direction D of the personal site (white ground,
+  hairlines, system type, one vermilion accent), so the portfolio and the blog
+  read as one identity: docs/decisions/design-language-d.md. Token names are
+  unchanged from the Atelier redesign (docs/plans/2026-10-03-atelier-redesign.md §3.1).
 
   Tokens switch on `html.dark`, which BaseHead sets before first paint. Do not
   key them on `body.dark-theme` / `body.light-theme`: those classes are only
   added on DOMContentLoaded, which would flash the wrong theme.
 
-  --faint is ~3:1 on the light paper. Use it for decoration only; informative
+  --faint is ~3:1 on the white ground. Use it for decoration only; informative
   text uses --secondary.
 */
 :root {
-	--paper: #f2f0e9;
-	--paper-deep: #e7e4db;
-	--paper-light: #f8f6f0;
-	--ink: #171916;
-	--secondary: #5f625c;
-	--faint: #8e9089;
-	--rule: #cbc9c0;
-	--rule-strong: #93958e;
-	--link: var(--accent);
-	--accent: #b83d1d; /* prototype #d84e2b darkened: 4.95:1 on --paper (WCAG AA for text) */
-	--stage: #171816;
-	--stage-ink: #eeede5;
+	--paper: #ffffff;
+	--paper-deep: #f4f4f2; /* inset surface: code, boxes */
+	--paper-light: #fafaf9; /* raised or hovered surface */
+	--ink: #0b0b0b;
+	--secondary: #6a6a6a; /* 5.3:1 on --paper, 4.8:1 on --paper-deep */
+	--faint: #949494;
+	--rule: #dcdcdc;
+	--rule-strong: #0b0b0b; /* section rules are ink, row rules are hairlines */
+	--link: var(--ink); /* links are ink and underlined; the accent marks position */
+	--accent: #b83d1d; /* 5.6:1 on --paper (WCAG AA for text) */
+	--stage: #0a0a0a;
+	--stage-ink: #ededeb;
 	--stage-muted: #9f9f98;
 	--state-reviewed: #2f6d57;
 	--state-reading: #3569a0;
@@ -50,36 +53,93 @@
 
 	--lift-shadow: 0 10px 28px -14px color-mix(in oklab, var(--ink) 30%, transparent);
 
-	--content-max: 980px;
-	--header-height: 72px;
+	/* One frame for the header and every page, so left edges agree everywhere. */
+	--gutter: clamp(16px, 4.2vw, 60px);
+	--content-max: 1320px;
+	--header-height: 56px;
 
-	/* Default distance of the floating controls from the viewport edge: on wide
-	   screens they sit just outside the content column (clearing the widest one,
-	   the 72px filter / TOC pill) instead of hugging the window edge; below
-	   ~1100px they fall back to 1rem. Dragged positions are stored separately. */
-	--float-inset: max(1rem, calc((100vw - var(--content-max)) / 2 - 5.5rem));
+	/* Article geometry (src/styles/editorial.css). The measure is the reading
+	   column and is set together with the text size (--prose-size), because a
+	   line is counted in characters, not pixels: 800px at 18px is about 44
+	   Korean or Japanese characters, between the 40 of WCAG 1.4.8 (AAA) and the
+	   50 that read fastest in Shin and Park (2003). English is set per language
+	   below. Wide content may use the measure plus the margin. */
+	--measure: 800px;
+	--prose-size: 18px;
+	--rail: 200px;
+	--rail-gap: clamp(24px, 3.4vw, 48px);
 
-	--font-serif: "Newsreader", "Noto Serif KR", "Noto Serif JP", serif;
-	--font-sans: "Noto Sans KR", "Noto Sans JP", system-ui, sans-serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+	/* The floating controls (blog filter, back to top) rest on the frame's right
+	   edge. Dragged positions are stored separately. */
+	--float-inset: max(var(--gutter), calc((100vw - var(--content-max)) / 2));
+
+	/* System type, the same stacks as the portfolio: no font files are fetched.
+	   --font-display is the heading face; it is the same family, set bold. */
+	--font-sans: "Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Apple SD Gothic Neo", "Yu Gothic", "Noto Sans JP", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+	--font-display: var(--font-sans);
+	--font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Hiragino Sans", "Apple SD Gothic Neo", monospace;
 
 	color-scheme: light;
 }
 
+/* English: about 78 characters a line (WCAG 1.4.8 asks for at most 80). */
+/* Japanese has no spaces, so every position on the line is a glyph: 40em is
+   the 40 characters WCAG 1.4.8 and JLREQ give for horizontal text. Korean
+   keeps 800px, which is about 44 positions of which one in five is a space. */
+html:lang(ja) {
+	--measure: 40em;
+}
+
+/* Fallback order follows the language. Hangul, kana and Han share punctuation
+   and ideographs, and the first font that has a code point draws it: on a
+   Korean page that must be a Korean font, on a Japanese page a Japanese one. */
+html:lang(ko) {
+	--font-sans: "Helvetica Neue", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Hiragino Sans", "Yu Gothic", Arial, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+}
+
+html:lang(ja) {
+	--font-sans: "Helvetica Neue", Helvetica, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Hiragino Sans", "Yu Gothic", monospace;
+}
+
+html:lang(en) {
+	--measure: 720px;
+	--prose-size: 20px;
+}
+
+/* A narrow screen sets the line length by itself; the text keeps its smaller
+   size so a phone line still holds about 20 Korean characters. */
+@media (max-width: 720px) {
+	:root {
+		--prose-size: 17px;
+	}
+
+	html:lang(en) {
+		--prose-size: 18px;
+	}
+}
+
+/* On a phone only the second header row (the places) stays in view. */
+@media (max-width: 1100px) {
+	:root {
+		--header-height: 46px;
+	}
+}
+
 html.dark {
-	--link: var(--accent);
-	--paper: #282828;
-	--paper-deep: #353534;
-	--paper-light: #2f2f2e;
-	--ink: #e6e4de;
-	--secondary: #b4b2ab;
-	--faint: #8a8983;
-	--rule: #3d3d3c;
-	--rule-strong: #5a5a57;
-	--accent: #ee6841;
-	--stage: #1f1f1e;
-	--stage-ink: #e6e4de;
-	--stage-muted: #9f9f98;
+	--paper: #0a0a0a;
+	--paper-deep: #161615;
+	--paper-light: #121211;
+	--ink: #ededeb;
+	--secondary: #9b9b97;
+	--faint: #6f6f6b;
+	--rule: #2c2c2a;
+	--rule-strong: #ededeb;
+	--accent: #ee6841; /* 6.3:1 on --paper */
+	--stage: #0a0a0a;
+	--stage-ink: #ededeb;
+	--stage-muted: #9b9b97;
 	--lift-shadow: 0 10px 28px -14px color-mix(in oklab, var(--stage) 80%, transparent);
 	--state-reviewed: #6fbf9f;
 	--state-reading: #7fb0e0;
@@ -94,13 +154,4 @@ html.dark {
 	--area-other: #a2a49c;
 
 	color-scheme: dark;
-}
-
-html:lang(ja) {
-	--font-serif: "Newsreader", "Noto Serif JP", "Noto Serif KR", serif;
-	--font-sans: "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
-}
-
-html:lang(en) {
-	--font-sans: "Noto Sans", "Noto Sans KR", system-ui, sans-serif;
 }
