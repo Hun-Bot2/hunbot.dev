@@ -3,6 +3,7 @@
 | 하려는 일 | 문서 |
 | --- | --- |
 | 글 작성, 미리보기, 공개 | [글 작성](content/writing/README.md), [공개 검토](content/workflow.md) |
+| 자주 쓰는 명령 찾기 | [명령어 모음](commands.md) |
 | MDX 컴포넌트·표지·시리즈 필드 조회 | [블로그 작성 참조](content/writing/components.md) |
 | 코드와 시스템 경계 찾기 | [코드 지도](../CLAUDE.md), [아키텍처](architecture/overview.md) |
 | 선택 이유와 당시의 제약 확인 | [의사결정](decisions/), [글 작성 구조 결정](decisions/blog-authoring.md) |

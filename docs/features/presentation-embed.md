@@ -26,6 +26,10 @@ sandbox="allow-scripts"
 
 This allows local Slidev, Reveal.js, or hand-written HTML decks to run presentation JavaScript while avoiding forms, popups, top navigation, and same-origin access by default. If a future deck truly needs `allow-same-origin`, review that deck separately and document the reason before relaxing the sandbox.
 
+## Slide Images From A PDF
+
+`npm run deck:slides -- <deck-id>` renders the deck's `pdfUrl` into `slides/001.jpg` and onward beside the PDF (1600 px wide JPEG, through `pdftoppm` from poppler on the author's machine) and prints the three fields to set in `src/data/decks.ts`. It refuses to overwrite an existing `slides/` folder. Nothing runs at build time and no dependency is added. A deck with slide images is shown by `PresentationEmbed` as a viewer, and its slides can be placed one by one in an article with the `Slide` tag ([writing components](../content/writing/components.md)).
+
 ## PDF Fallbacks
 
 PDF is the recommended fallback for most decks because it is static, easy to inspect, and broadly supported by browsers. `PresentationEmbed` does not inline PDF through PDF.js. It shows an `Open PDF` action when `pdfUrl` is configured.

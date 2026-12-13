@@ -1,0 +1,86 @@
+# Design language D: one identity for the portfolio and the blog
+
+Status: implemented on `feat/design-language-d`, 2026-12-13. Not merged; waiting for the owner's review.
+
+The owner asked (2026-12-13) for the blog to take the visual language of the personal site's Direction D, for a wider article area for equations, code, diagrams and data graphics, and for the navigation and information architecture to be reconsidered. Existing articles, languages, URLs, SEO and the publishing workflow were to stay as they are.
+
+This record gives each decision with the reason for it. The working rules are in [`docs/ops/ui-conventions.md`](../ops/ui-conventions.md).
+
+## What was found
+
+Measured on the build of commit `7ba16a9` before any change:
+
+- **Everything shared one column.** Text, code, tables and equations were all capped at 760px (720px in English). Only `WideFigure` could go wider, and one post uses it. Across the Korean posts there are 513 code blocks, 44 tables, 26 images and 12 display equations.
+- **The text column was not narrow.** 760px at 17px is about 44 Korean characters a line. WCAG 1.4.8 asks for at most 40 for CJK text and 80 for Latin. What felt narrow was the content that is not running text.
+- **The navigation was hidden below 1100px.** The five sections collapsed into a hamburger on tablets and small laptops.
+- **Two controls floated outside the header.** The language switch was a draggable globe and the table of contents a draggable pill.
+- **Nothing connected the blog to the portfolio**, and the blog had no page about its author.
+- **Four font families were fetched from Google Fonts** on every page.
+
+## Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | Colours are Direction D's: white ground, ink `#0b0b0b`, hairlines `#dcdcdc`, tint `#f4f4f2`. The dark theme is D's Studio ground `#0a0a0a`. The accent keeps the blog's own values, which D had already adopted. Token names are unchanged. | One identity. Because the names did not change, every component follows without being edited. |
+| 2 | The accent means "you are here": the current section, the current heading in the table of contents, reading progress, the focus ring. Links are ink and underlined. | In D the accent has one meaning. A colour that marks position cannot also mark every link in a post. Underlines keep links identifiable without colour (WCAG 1.4.1). |
+| 3 | Type is D's system stacks. Headings are the same family set bold. No font file is fetched. | Same face as the portfolio. It removes four font requests to a third party from every page. |
+| 4 | Text stays on a measure of 680px: 40 Korean or Japanese characters at 17px, about 78 Latin characters at 18px. Line height is 1.8 (1.7 in English), down from 2.0. | WCAG 1.4.8 (80 characters, 40 for CJK; leading of at least 1.5). Dyson and Kipping (1998): readers judged about 55 characters a line easiest, while longer lines were read faster with equal comprehension, so a wider text column was not the fix. Rello, Pielot and Marcos (CHI 2016): larger text read better up to 18pt, and line spacing had little effect except at extremes. |
+| 5 | Content that is not running text may use the whole content column, up to 1072px. A code block, table or equation takes the width it needs: on the measure when short, growing to the right when long, scrolling inside its own box past the column. A picture standing alone may be as wide as its own size allows. No post was edited. | This is what the "too narrow" complaint was about. Growing on demand keeps one left edge and avoids a page of uneven boxes. WCAG 1.4.10 allows two-dimensional scrolling for tables and code, and for nothing else. |
+| 6 | Tables are wrapped in a focusable scrolling box at build time (`src/utils/rehype-scrollable-tables.mjs`). | A `<table>` cannot scroll itself and keep its layout, and a scrolling region must be reachable by keyboard. |
+| 7 | The table of contents is a rail beside the text from 1180px: it stays in view and marks the section being read. Below that it is a closed disclosure above the text. For blog posts the list is in the HTML. | NN/g on tables of contents: useful on long pages, label it, and show the current section; a sticky list that does not show position is often missed. The pill needed a click to see any structure and script to exist at all. |
+| 8 | The post's facts (kind, reading time, dates, translations) sit in the rail beside the title on wide screens. | The same labelled-column habit as D's pages. The title starts on the text's left edge. |
+| 9 | Related reading and references follow the text instead of sitting beside it. | The margin beside the text is now where wide content goes. Next reading is wanted at the end. |
+| 10 | Every section is a link in the header at every width. At 1100px and below the sections are a second row that stays in view while the first row scrolls away. There is no menu button. On a phone a row too long for the screen scrolls sideways (Japanese and English at 390px, every language at 320px) and opens on the current section. | NN/g's hidden-navigation study: hiding the main navigation roughly halves its discoverability and slows tasks, most of all on desktop. |
+| 11 | The language switch is in the header, in D's form and order. A language a post does not exist in is shown struck through and is not a link. | One place for it on both sites. Showing all three keeps the control the same shape on every page. |
+| 12 | The header carries a link to the portfolio after a hairline, and the portfolio's header carries "Blog" in the same position. The wordmark is the same on both, with "Blog" beside it here. A post ends with a byline that links to the portfolio's About page. | A reader can tell the two sites are one person's and move between them from the same spot. The links appear only when `PUBLIC_PORTFOLIO_URL` is set. |
+| 13 | There is a site footer: this site's sections, search, RSS, the portfolio, GitHub, LinkedIn and the analytics setting. | GitHub, LinkedIn, RSS and the analytics setting lived in the header and the mobile menu. With the menu gone they need a place that is not the header. This supersedes "there is no site footer" in `ui-conventions.md`. `creative-direction.md` already scopes its one character to a footer, so it has a place when it is built. |
+| 14 | Corners are square, and chips have a hairline border. | D has no rounded surfaces. |
+| 15 | The site-wide frame is `min(100% - 2 × gutter, 1320px)` for the header and every page, up from 980px. | An article needs room for the rail and for wide content, and Content First rule 6 asks for one frame in every section, so the frame changed once for all of them instead of only for articles. This changes the 980px of `site-structure.md`, Addendum 2026-10-25: Library cards are about 425px wide at 1440px instead of about 310px. Capping list pages at 980px inside the frame is the alternative if that is too large. |
+| 16 | The home page has a page label with one line saying what the site is. The review column is rendered only when a review is published. | The home page had no `<h1>`. An empty column took a third of the first screen. |
+
+## Refinement 2026-12-13: reading width and visual discovery
+
+The owner reviewed the redesign and asked for a wider article body, the language order Korean, Japanese, English, discovery by looking instead of by searching, a real way to explore the series, a repaired Library, and a second look at the navigation. Direction D's look is unchanged; this is what moved and why.
+
+1. **Reading measure: 800px at 18px (ko, jp); 720px at 20px (en).** The measure and the text size are one decision (`--measure` and `--prose-size`, `tokens.css`), because the limit that matters is characters per line, not pixels. Measured on Blog Devlog 11 at 1440px: 44 characters in a line of pure Hangul, about 50 with the Latin words a technical post mixes in; the English post averages 76. That sits at the top of what the guidance allows and the text is larger than before: WCAG 1.4.8 (AAA) caps a line at 80 characters, or 40 for CJK glyphs; JLREQ gives about 40 for horizontal Japanese; Shin and Park (2003) found about 50 characters a line with full line spacing read fastest for Korean web documents; Dyson and Kipping (1998) and Shaikh and Chaparro (2005) found longer lines read faster than short ones up to about 95; Rello et al. (2016) found larger text reads better. The old 680px at 17px was 40 characters, the floor of that range, inside a 1072px column, which is why it read as narrow. Below 720px the sizes are 17px and 18px. Code, tables, equations and figures still use the whole column.
+2. **Language switch order: 한국어, 日本語, EN** (`LANGUAGE_ORDER`, `site-nav.ts`).
+3. **The series map** (`/{lang}/explore/`, `src/utils/series-map.ts`, `src/components/series/`). Overview first, then detail (Shneiderman 1996): one time axis with a row for each series that has two or more posts, a dot for each post on its date, a rule from the first post to the last and an open dot for part 1; under it each series as a route, a numbered list of stops with dates and reading time and a link to part 1; then the series that have one post so far and the posts outside any series; then the relationship graph that was already there. It is server-rendered HTML and CSS, with no script and no new dependency, and every dot and stop is a link. **Nothing on it is inferred**: a line is a declared `series`, the order is `seriesOrder` then `pubDate` (the same order as the previous and next links), a place on the axis is `pubDate`, and a link between posts is a declared `informedBy`. The idea of a line per storyline with posts as stops is Shahaf, Guestrin and Horvitz's metro maps; theirs are computed from the text, ours only draw what the author declared.
+4. **A post shows where it sits.** Under the tags, a strip with the series name, "4 / 6" and one mark for each part; at the end, the whole route with this stop marked ("지금 읽는 글", `aria-current="page"`) above the previous and next links. Both link to the series on the map.
+5. **The home page opens with what the blog holds**: three counts that are links (posts, series, Library items) and the series timeline, above the latest posts. A first visit has no query to type, so search cannot be the way in: people prefer to move in small steps from something they can see even when they could search (Teevan et al. 2004), and they follow whatever shows what lies behind a link (Pirolli and Card 1999). Search stays where it was; its empty state and the blog index now point at the map.
+6. **Library.** The list says what it is in one line under the page label. The grid has four columns from 1180px (then 3 / 2 / 1 at 820 / 560px): the 2026-10-25 addendum set three columns for a 980px frame, where a card was about 310px, and in the 1320px frame three columns made each card 425px with the image blown up; four keeps the size the cards were designed at. A card without an image shows its monogram in the same 2:1 frame, so every card has the same structure. The item page had three left edges and an image stretched to 1072px; it now has one edge, the image beside the title at 520px at most, the original link and the date it was added in the head, and it ends with up to four other items of the same declared area instead of a dead end. An item without a note has no rail and no table of contents. Resource records are still rendered as delivered and never edited.
+7. **Navigation order: 글, 탐색, 라이브러리, 논문, 읽을거리.** The same five sections, ordered by how a first visit unfolds: the posts, the map of how they hang together, the curated material, then the two study surfaces. This changes the order given in [site-structure.md, Revision 2026-10-23c #1](./site-structure.md#revision-2026-10-23c-reading-becomes-a-fourth-public-surface); the rest of that revision stands, including #5: every section stays in the navigation, empty or not (`HIDE_EMPTY_SECTIONS` is still `false`).
+
+8. **Line breaking and spacing follow the language** (second pass, 2026-12-13). Width alone did not make the text comfortable; these did the rest.
+   - *Korean:* breaks between words (`keep-all`), a hair of tightening at reading size (-0.01em; a typesetting convention, not a measured result), and Korean fonts ahead of Japanese ones in the fallback order so shared punctuation and Hanja take Korean shapes.
+   - *Japanese:* a 40em measure (40 characters, the figure WCAG 1.4.8 and JLREQ give), strict line-breaking rules, an eighth of an em between Japanese and embedded Latin (`text-autospace`), opening brackets flush at the start of a line (`text-spacing-trim`), and phrase-aware breaks for short text such as titles, headings, the table of contents and table cells (`word-break: auto-phrase`). Running text keeps ordinary breaking. Headings use proportional kana (`palt`) instead of negative tracking.
+   - *English:* hyphenation on phones only, for words of eight letters or more, never in code or addresses.
+   - *All three:* paragraphs and list items use `text-wrap: pretty` so they do not end on a stranded word; headings use `balance`. Hangul and kana are never slanted: `font-synthesis-style: none` lets only a font with a real italic slant (the Latin one), and emphasis in CJK is carried by weight.
+   - Each of these is ignored by a browser that lacks it, and the text falls back to ordinary wrapping.
+9. **Lab mode**: an optional WebGPU layer behind a switch, off by default. Rules and the first piece: [`docs/features/lab-mode.md`](../features/lab-mode.md).
+
+Sources for this refinement: [WCAG 2.2, Understanding 1.4.8 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html); [Requirements for Japanese Text Layout (JLREQ)](https://www.w3.org/TR/jlreq/); Shin and Park, "The effects of line length and line spacing on reading Korean web documents", Journal of the Korean Institute of Industrial Engineers 29(3), 2003, 197-205 (abstract only was read); Dyson and Kipping, "The effects of line length and method of movement on patterns of reading from screen", Visible Language 32(2), 1998; Shaikh and Chaparro, "The effects of line length on reading online news", Usability News 7(2), 2005; Rello, Pielot and Marcos, "Make it big!", CHI 2016 ([doi](https://doi.org/10.1145/2858036.2858204)); Shneiderman, "The eyes have it", IEEE VL 1996 ([doi](https://doi.org/10.1109/VL.1996.545307)); Pirolli and Card, "Information foraging", Psychological Review 106(4), 1999 ([doi](https://doi.org/10.1037/0033-295X.106.4.643)); Teevan, Alvarado, Ackerman and Karger, "The perfect search engine is not enough", CHI 2004 ([doi](https://doi.org/10.1145/985692.985745)); Shahaf, Guestrin and Horvitz, "Trains of thought: generating information maps", WWW 2012 ([doi](https://doi.org/10.1145/2187836.2187957)).
+
+## Kept as decided before
+
+- **Every section stays in the navigation, empty or not** (`site-structure.md`, Revision 2026-10-23c #5). `HIDE_EMPTY_SECTIONS` in `src/utils/site-nav.ts` is the one switch if that changes.
+- **The Library has no frame of its own and no four-column grid** (Content First rule 6; `validate-library-page`). It follows the site-wide frame with three columns.
+- **The blog's floating filter and the back-to-top button** stay. They now rest on the frame's right edge.
+- Section labels, URLs, redirects, feeds, the sitemap, structured data and the content collections are untouched.
+
+## Not decided here
+
+- **The portfolio's address.** `PUBLIC_PORTFOLIO_URL` is empty by default, and the links to it are not rendered until it is set.
+- **Windows and Android rendering.** System stacks mean Malgun Gothic or Noto on those systems. Checked on macOS Chrome only.
+- **`ReadingSidebar` and `ReadingGraph`** were not edited. Only where the sidebar sits changed.
+
+## Verification
+
+Run on the branch after the change: `npm test`, `npm run build` and the validators named in `AGENTS.md` §5. Every page's title, meta tags, canonical and alternate links and structured data were compared with the build of `7ba16a9`, as was the text of every article. `validate-ui`, `validate-library-page` and `validate-csp` asserted on the old header's source text and were updated to read `src/utils/site-nav.ts`.
+
+## Sources
+
+- W3C, [Understanding SC 1.4.8 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation) and SC 1.4.10 Reflow.
+- Dyson and Kipping (1998), [The Effects of Line Length and Method of Movement on Patterns of Reading from Screen](https://journals.uc.edu/index.php/vl/article/view/5671), *Visible Language* 32(2). Read as the abstract.
+- Rello, Pielot and Marcos (2016), "Make It Big! The Effect of Font Size and Line Spacing on Online Readability", CHI 2016, doi 10.1145/2858036.2858204. Read as the authors' slides and citing summaries, not the full paper.
+- Nielsen Norman Group, [Hamburger Menus and Hidden Navigation Hurt UX Metrics](https://www.nngroup.com/articles/hamburger-menus/) and [Table of Contents: The Ultimate Design Guide](https://nngroup.com/articles/table-of-contents). Read as search summaries.
+- Korean studies of on-screen line length and leading (Shin and Park 2003; Lee and Woo 2007) were found by title and abstract only and gave no figure to adopt. The 40-character measure therefore rests on WCAG.
