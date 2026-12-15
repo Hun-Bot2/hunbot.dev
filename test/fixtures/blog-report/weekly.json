@@ -1,0 +1,42 @@
+{
+  "weekOf": "2026-11-23",
+  "collectedAt": "2026-11-30T00:20:00Z",
+  "blogOrigin": "https://example.invalid",
+  "ci": {
+    "status": "complete",
+    "attempts": [
+      {"id": 12, "attempt": 1, "group": "pr", "status": "failure", "durationSeconds": 35},
+      {"id": 12, "attempt": 2, "group": "pr", "status": "success", "durationSeconds": 60},
+      {"id": 13, "attempt": 1, "group": "main", "status": "success", "durationSeconds": 81},
+      {"id": 14, "attempt": 1, "group": "main", "status": "pending"},
+      {"id": 15, "attempt": 1, "group": "manual", "status": "failure", "durationSeconds": 42, "failedStep": "Validate internal links", "url": "https://example.invalid/actions/runs/15/attempts/1"}
+    ]
+  },
+  "cd": {
+    "status": "complete",
+    "deployments": [
+      {"id": "demo-production-1", "status": "ready"},
+      {"id": "demo-production-2", "status": "error", "url": "https://example.invalid/deployments/demo-production-2"}
+    ],
+    "serving": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "observedAt": "2026-11-30T00:19:00Z", "url": "https://example.invalid/deployments/demo-older-release"}
+  },
+  "traffic": {
+    "status": "complete",
+    "visits": 80,
+    "previousVisits": 64,
+    "referrers": {
+      "status": "complete",
+      "rows": [
+        {"label": "검색", "visits": 32},
+        {"label": "출처 미확인", "visits": 18}
+      ]
+    },
+    "posts": {
+      "status": "complete",
+      "rows": [
+        {"title": "Example article", "path": "/en/blog/example/", "visits": 12},
+        {"title": "예시 게시글", "path": "/ko/blog/example/", "visits": 30}
+      ]
+    }
+  }
+}

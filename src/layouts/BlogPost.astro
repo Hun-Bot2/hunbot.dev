@@ -297,7 +297,8 @@ const schema = {
 
 					<GiscusComments lang={lang} />
 				</div>
-				<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={postId} series={series} lang={lang} />
+				{/* A series with a route is shown by SeriesRoute; the sidebar lists it only when there is no route. */}
+				<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={postId} series={hasRoute ? undefined : series} lang={lang} />
 			</article>
 		</main>
 		<LinkPreview />
