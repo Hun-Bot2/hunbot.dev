@@ -1,8 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
-import FloatingLanguagePicker from '../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import ReadingControls from '../components/ReadingControls.astro';
 import TableOfContents from '../components/TableOfContents.astro';
@@ -11,17 +12,20 @@ import GiscusComments from '../components/GiscusComments.astro';
 import Backlinks from '../components/Backlinks.astro';
 import LinkPreview from '../components/LinkPreview.astro';
 import type { Backlink } from '../utils/backlinks';
-import FeedbackBox from '../components/FeedbackBox.astro';
 import LanguageSuggestion from '../components/LanguageSuggestion.astro';
 import ViewCounter from '../components/ViewCounter.astro';
 import { SITE_TITLE, AUTHOR, AUTHOR_EMAIL, SOCIAL_LINKS } from '../consts';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { normalizeCategory } from '../utils/blog';
 import { getBlogSlugFromId, getBlogUrlFromId } from '../utils/blog-routing';
+import { getPortfolioUrl } from '../utils/site-nav';
 import { blogHeroImageSizes, getResponsivePublicImage } from '../utils/responsive-public-images';
 import '../styles/prose.css';
 import '../styles/editorial.css';
 import ReadingSidebar from '../components/editorial/ReadingSidebar.astro';
+import SeriesRoute, { type RouteStop } from '../components/series/SeriesRoute.astro';
+import type { PostRevision } from '../utils/post-revisions';
+import { getSeriesAnchor } from '../utils/series-map';
 
 type Props = CollectionEntry<'blog'>['data'] & {
 	lang?: UILanguage;
@@ -33,8 +37,14 @@ type Props = CollectionEntry<'blog'>['data'] & {
 	seriesTotal?: number;
 	seriesPrev?: { title: string; url: string };
 	seriesNext?: { title: string; url: string };
+	/** Days on which the text was meaningfully changed after publication (src/data/post-revisions.json). */
+	revisions?: PostRevision[];
+	/** Every part of the series in reading order (two or more), for the route. */
+	seriesStops?: RouteStop[];
 	/** The site's own writing that links to this post. */
 	backlinks?: Backlink[];
+	/** The post's headings, for a table of contents that needs no script. */
+	headings?: MarkdownHeading[];
 };
 
 const {
@@ -42,9 +52,10 @@ const {
 	description,
 	editorial,
 	series,
-	seriesOrder,
 	pubDate,
 	updatedDate,
+	stage,
+	revisions = [],
 	heroImage,
 	tags = [],
 	category,
@@ -57,7 +68,9 @@ const {
 	seriesTotal,
 	seriesPrev,
 	seriesNext,
+	seriesStops = [],
 	backlinks = [],
+	headings,
 } = Astro.props as Props;
 
 const slug = postId ?? Astro.url.pathname;
@@ -79,6 +92,11 @@ const translations = postId
 		}))
 	: [];
 const responsiveHeroImage = heroImage ? getResponsivePublicImage(heroImage) : null;
+const aboutUrl = getPortfolioUrl(lang, 'about/');
+// A series of two or more parts is shown as a route, and has a place on the map.
+const hasRoute = Boolean(seriesName) && seriesStops.length > 1;
+const seriesMapUrl = seriesName ? `/${lang}/explore/#${getSeriesAnchor(seriesName)}` : null;
+const seriesLabel = seriesName && seriesIndex && seriesTotal ? `${seriesName} ${seriesIndex} / ${seriesTotal}` : undefined;
 
 const schema = {
   "@context": "https://schema.org",
@@ -113,7 +131,7 @@ const schema = {
 };
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead
 			title={title}
@@ -139,8 +157,7 @@ const schema = {
 	</head>
 
 	<body>
-		<Header />
-		<FloatingLanguagePicker availableLangs={availableLangs} />
+		<Header availableLangs={availableLangs} />
 		<ReadingControls lang={lang} />
 		<main
 			id="main-content"
@@ -151,8 +168,8 @@ const schema = {
 			<div class="page-frame">
 				<LanguageSuggestion />
 			</div>
-			<article aria-labelledby={headingId}>
-				<header class="article-header page-frame">
+			<article class="editorial-grid" aria-labelledby={headingId}>
+				<header class="article-header">
 					<Breadcrumb items={[
 						{ name: t('nav.home'), href: `/${lang}/` },
 						{ name: t('nav.blog'), href: `/${lang}/blog/` },
@@ -166,6 +183,18 @@ const schema = {
 					<div class="article-meta">
 						<span>{t('blog.published')} <FormattedDate date={pubDate} /></span>
 						{updatedDate && <span>{t('blog.updated')} <FormattedDate date={updatedDate} /></span>}
+						{stage && <span class="article-stage" title={t('stage.label')}>{t(`stage.${stage}`)}</span>}
+						{revisions.length > 0 && (
+							<details class="article-revisions">
+								<summary>{t('revisions.summary').replace('{count}', String(revisions.length))}</summary>
+								<ol>
+									{revisions.map((revision) => (
+										<li><time datetime={revision.date}>{revision.date.replaceAll('-', '.')}</time> <span>+{revision.added} −{revision.removed}</span></li>
+									))}
+								</ol>
+								<p>{t('revisions.note')}</p>
+							</details>
+						)}
 						<ViewCounter slug={slug} />
 						{translations.length > 0 && (
 							<span>
@@ -173,7 +202,7 @@ const schema = {
 								{translations.map((translation) => (
 									<>
 										{' '}
-										<a href={translation.url} hreflang={translation.code === 'jp' ? 'ja' : translation.code}>{translation.code.toUpperCase()}</a>
+										<a href={translation.url} hreflang={getDocumentLanguage(translation.code)}>{translation.code.toUpperCase()}</a>
 									</>
 								))}
 							</span>
@@ -184,10 +213,29 @@ const schema = {
 							{tags.map((tag: string) => <li class="chip">{tag}</li>)}
 						</ul>
 					)}
+					{hasRoute && (
+						<nav class="series-strip" aria-label={seriesLabel}>
+							<p>
+								<a href={seriesMapUrl}>{seriesName}</a>
+								<span>{seriesIndex} / {seriesTotal}</span>
+							</p>
+							<ol>
+								{seriesStops.map((stop) => (
+									<li>
+										{stop.id === postId ? (
+											<span class="series-strip-stop" aria-current="page" title={stop.title}><span class="sr-only">{stop.index}. {stop.title}</span></span>
+										) : (
+											<a class="series-strip-stop" href={stop.url} title={`${stop.index}. ${stop.title}`}><span class="sr-only">{stop.index}. {stop.title}</span></a>
+										)}
+									</li>
+								))}
+							</ol>
+						</nav>
+					)}
 				</header>
 
 				{heroImage && responsiveHeroImage && (
-					<figure class="article-hero page-frame">
+					<figure class="article-hero">
 						<picture>
 							{responsiveHeroImage.webpSrcSet && (
 								<source type="image/webp" srcset={responsiveHeroImage.webpSrcSet} sizes={blogHeroImageSizes} />
@@ -207,44 +255,54 @@ const schema = {
 					</figure>
 				)}
 
-				<div class="article-canvas editorial-grid">
-					<TableOfContents lang={lang} />
-					<div class="article-main">
-						<div class="prose" data-pagefind-body>
-							<slot />
-						</div>
-
-						{seriesName && seriesIndex && seriesTotal && (
-							<nav class="series-nav" aria-label={`${seriesName} ${seriesIndex} / ${seriesTotal}`}>
-								<p class="eyebrow">{seriesName} · {seriesIndex} / {seriesTotal}</p>
-								<div class="series-nav-links">
-									{seriesPrev && (
-										<a href={seriesPrev.url} class="series-nav-link">
-											<span class="eyebrow"><span aria-hidden="true">← </span>{t('post.series-prev')}</span>
-											<strong>{seriesPrev.title}</strong>
-										</a>
-									)}
-									{seriesNext && (
-										<a href={seriesNext.url} class="series-nav-link series-nav-link--next">
-											<span class="eyebrow">{t('post.series-next')}<span aria-hidden="true"> →</span></span>
-											<strong>{seriesNext.title}</strong>
-										</a>
-									)}
-								</div>
-							</nav>
-						)}
-
-						<Backlinks links={backlinks} lang={lang} />
-
-						<GiscusComments lang={lang} />
-						<FeedbackBox slug={slug} lang={lang} />
+				<TableOfContents lang={lang} headings={headings} />
+				<div class="article-main">
+					<div class="prose" data-pagefind-body>
+						<slot />
 					</div>
-					<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={postId} series={series} seriesOrder={seriesOrder} lang={lang} />
+
+					{seriesName && seriesIndex && seriesTotal && (
+						<nav class="series-nav" aria-label={`${seriesName} ${seriesIndex} / ${seriesTotal}`}>
+							<p class="eyebrow">{seriesName} · {seriesIndex} / {seriesTotal}</p>
+							{hasRoute && (
+								<div class="series-nav-route">
+									<SeriesRoute stops={seriesStops} lang={lang} currentId={postId} label={t('series.in-this')} />
+									{seriesMapUrl && <a class="text-link" href={seriesMapUrl}>{t('series.view-map')}</a>}
+								</div>
+							)}
+							<div class="series-nav-links">
+								{seriesPrev && (
+									<a href={seriesPrev.url} class="series-nav-link">
+										<span class="eyebrow"><span aria-hidden="true">← </span>{t('post.series-prev')}</span>
+										<strong>{seriesPrev.title}</strong>
+									</a>
+								)}
+								{seriesNext && (
+									<a href={seriesNext.url} class="series-nav-link series-nav-link--next">
+										<span class="eyebrow">{t('post.series-next')}<span aria-hidden="true"> →</span></span>
+										<strong>{seriesNext.title}</strong>
+									</a>
+								)}
+							</div>
+						</nav>
+					)}
+
+					<p class="article-byline">
+						<span>{t('post.written-by')} <strong>{AUTHOR}</strong></span>
+						{aboutUrl && <a href={aboutUrl}>{t('post.about-author')}</a>}
+						<a href={`/${lang}/rss.xml`}>RSS</a>
+					</p>
+
+					<Backlinks links={backlinks} lang={lang} />
+
+					<GiscusComments lang={lang} />
 				</div>
+				{/* A series with a route is shown by SeriesRoute; the sidebar lists it only when there is no route. */}
+				<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={postId} series={hasRoute ? undefined : series} lang={lang} />
 			</article>
 		</main>
 		<LinkPreview />
-		<script type="module" src="/scripts/feedback-box.js"></script>
 		<script type="module" src="/scripts/language-suggest.js"></script>
+		<SiteFooter />
 	</body>
 </html>

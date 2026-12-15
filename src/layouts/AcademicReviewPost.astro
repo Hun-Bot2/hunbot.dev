@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
-import FloatingLanguagePicker from '../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import ReadingControls from '../components/ReadingControls.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -11,7 +11,7 @@ import GiscusComments from '../components/GiscusComments.astro';
 import ViewCounter from '../components/ViewCounter.astro';
 import { AUTHOR, AUTHOR_EMAIL, SITE_TITLE, SOCIAL_LINKS } from '../consts';
 import { getReviewTopicsForTags } from '../data/reviewTopics';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { formatPaperAuthors } from '../utils/academic-review-routing';
 import '../styles/prose.css';
 import '../styles/academic-review.css';
@@ -83,7 +83,7 @@ const schema = {
 };
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead
 			title={`${title} | Academic Review`}
@@ -106,8 +106,7 @@ const schema = {
 		{reviewTopics.map((topic) => <meta data-pagefind-filter="topic[content]" content={topic.label} />)}
 	</head>
 	<body>
-		<Header />
-		<FloatingLanguagePicker availableLangs={availableLangs} />
+		<Header availableLangs={availableLangs} />
 		<ReadingControls lang={lang} />
 		<main id="main-content" class="article-page">
 			<article aria-labelledby={headingId}>
@@ -164,5 +163,6 @@ const schema = {
 				</div>
 			</article>
 		</main>
+		<SiteFooter />
 	</body>
 </html>

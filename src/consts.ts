@@ -21,6 +21,11 @@ export const SOCIAL_LINKS = {
 	linkedin: 'https://www.linkedin.com/in/hunbot-dev/',
 };
 
+// The personal site (portfolio) this blog belongs with. The value is the address
+// that comes before the language segment, without a trailing slash, for example
+// https://example.com. Links to it are rendered only when it is set.
+export const PORTFOLIO_URL = String(import.meta.env.PUBLIC_PORTFOLIO_URL ?? '').replace(/\/+$/, '');
+
 export const SITE_AUTHOR = {
 	name: 'Hun-Bot',
 	summary: '발자취',

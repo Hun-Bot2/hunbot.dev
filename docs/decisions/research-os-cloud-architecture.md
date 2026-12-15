@@ -86,6 +86,8 @@ Workers, D1, R2, and Queues are an excellent fit, and some Cloudflare free plans
 
 **Scope of the exception.** Everything else stays on AWS (phone path, DynamoDB, Cognito) or in GitHub (collector, ledger). The blog stays on Vercel. Publishing has no Cloudflare component ([`research-digest.md`](./research-digest.md)).
 
+**Cross-reference 2026-11-24 (withdrawn 2026-12-11: R2 for blog media is off the roadmap).** [`authoring-editor-and-media.md`](./authoring-editor-and-media.md) proposes serving the blog's content images from Cloudflare R2 (hosting stays on Vercel). The evidence it cites is this record's own finding that the account has no S3 free tier, plus R2's free egress. If adopted, it widens Cloudflare's scope beyond this exception and should be recorded here as an amendment.
+
 ### Oracle OCI
 
 Always Free compute is unusually generous and would comfortably run this.

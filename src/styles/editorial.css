@@ -1,24 +1,83 @@
-/* Blog article and draft layout. Academic reviews use the prose styles only. */
-.editorial-surface .article-header { max-width:1120px; margin-inline:auto; padding-inline:24px; }
-.editorial-surface .editorial-cover { max-width:1120px; margin:1.5rem auto 0; padding-inline:24px; }
-.editorial-surface .editorial-cover figcaption { margin-top:.7rem; font:400 .75rem/1.6 var(--font-sans); color:var(--secondary); }
-.editorial-surface .editorial-grid { display:grid; grid-template-columns:minmax(0,864px) minmax(0,208px); gap:24px; max-width:1144px; padding-inline:24px; margin:1.75rem auto 0; }
-.editorial-surface .editorial-grid:not(:has(> .reading-sidebar)) { grid-template-columns:minmax(0,1fr); max-width:912px; }
-.editorial-surface .article-main { min-width:0; }
-.editorial-surface .prose { max-width:none; }
-.editorial-surface .prose > * { max-width:680px; margin-left:auto; margin-right:auto; }
-.editorial-surface .prose > .editorial-wide { max-width:none; }
-.editorial-surface .prose > p { line-height:2; }
-.editorial-surface .article-main > .series-nav,
-.editorial-surface .article-main > .feedback-box { max-width:680px; margin-inline:auto; }
-.editorial-surface .prose .editorial-compare blockquote { margin:0; padding:0; border:0; }
-@media(max-width:1100px) {
- .editorial-surface .editorial-grid { grid-template-columns:minmax(0,1fr); max-width:912px; gap:0; }
- .editorial-surface .editorial-grid > .reading-sidebar { width:100%; max-width:680px; margin-inline:auto; }
+/*
+  Blog article and draft layout (docs/decisions/design-language-d.md).
+
+  Two columns on a wide screen: a rail (the post's facts beside the title, then
+  "on this page" beside the text) and the content. Inside the content the text
+  keeps the reading measure; code, tables, equations and figures may use the
+  whole content column (prose.css). Academic reviews and Library items use the
+  same rail through .article-canvas in prose.css.
+*/
+.editorial-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "header" "cover" "toc" "body" "sidebar";
+	width: min(calc(100% - 2 * var(--gutter)), var(--content-max));
+	margin-inline: auto;
 }
-@media(max-width:720px) {
- .editorial-surface .editorial-grid,.editorial-surface .editorial-cover { padding-inline:16px; }
- .editorial-surface .article-header { margin-inline:0; padding-inline:16px; }
- .editorial-surface .editorial-cover { margin-top:1.5rem; }
- .editorial-surface .editorial-grid { margin-top:1.5rem; }
+
+.editorial-grid > .article-header { grid-area: header; }
+.editorial-grid > :is(.article-hero, .editorial-cover) { grid-area: cover; }
+.editorial-grid > .article-toc { grid-area: toc; }
+.editorial-grid > .article-main { grid-area: body; margin-block-start: 2rem; }
+.editorial-grid > .reading-sidebar { grid-area: sidebar; }
+
+.editorial-surface .editorial-cover { margin-block: 1.5rem 0; }
+.editorial-surface .editorial-cover figcaption { margin-top: .7rem; font: 400 .75rem/1.6 var(--font-sans); color: var(--secondary); }
+.editorial-surface .prose .editorial-compare blockquote { margin: 0; padding: 0; border: 0; }
+
+/* What follows the text keeps the text's width. */
+.editorial-grid .article-main > :is(.series-nav, .article-byline, .backlinks, #comments),
+.editorial-grid > .reading-sidebar {
+	max-width: var(--measure);
+}
+
+.editorial-grid > .reading-sidebar {
+	margin-top: 3rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--rule-strong);
+}
+
+@media (min-width: 1180px) {
+	.editorial-grid {
+		grid-template-columns: var(--rail) minmax(0, 1fr);
+		grid-template-areas: "header header" ". cover" "toc body" ". sidebar";
+		column-gap: var(--rail-gap);
+	}
+
+	/* The header shares the article's columns: labels in the rail, the title on
+	   the text's left edge. Rows are fixed so a missing lead or tag list leaves
+	   the facts where they are. */
+	@supports (grid-template-columns: subgrid) {
+		.editorial-grid > .article-header {
+			display: grid;
+			grid-template-columns: subgrid;
+		}
+
+		.editorial-grid > .article-header > * { grid-column: 2; }
+		.editorial-grid > .article-header > .breadcrumb { grid-row: 1; }
+		.editorial-grid > .article-header > .article-title { grid-row: 2; }
+		.editorial-grid > .article-header > .article-lead { grid-row: 3; }
+		.editorial-grid > .article-header > .article-tags { grid-row: 4; }
+
+		/* The facts sit in the rail: kind and reading time on the trail's line,
+		   the dates beside the title. */
+		.editorial-grid > .article-header > .eyebrow {
+			grid-column: 1;
+			grid-row: 1;
+			align-self: start;
+			margin: 0;
+			padding-top: .5rem;
+		}
+
+		.editorial-grid > .article-header > .article-meta {
+			grid-column: 1;
+			grid-row: 2 / span 3;
+			align-self: start;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: .3rem;
+			margin: 0;
+			padding-top: .75rem;
+		}
+	}
 }

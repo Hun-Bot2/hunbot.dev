@@ -45,8 +45,7 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      # The build has no secrets: the only serverless route is prerender=false,
-      # so Redis is never contacted here. It must succeed without credentials.
+      # The views endpoint runs only on request. The build must succeed without Redis credentials.
       - name: Build
         run: npm run build
 

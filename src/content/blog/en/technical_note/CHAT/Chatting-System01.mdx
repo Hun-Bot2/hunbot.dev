@@ -10,7 +10,7 @@ seriesOrder: 1
 ---
 import LocalizedLink from '@/components/LocalizedLink.astro';
 
-#### Service entry point: go to <LocalizedLink href="blog/devlog/on-the-block/on-the-block01/">on-the-block-chat</LocalizedLink>
+{/* On the Block series is in draft (2026-12-13); restore with the series: #### Service entry point: go to <LocalizedLink href="blog/devlog/on-the-block/on-the-block01/">on-the-block-chat</LocalizedLink> */}
 
 This semester I took the role of implementing the chat system.
 While studying chat-system design, I wanted to organize the technology stack and architecture that fit the system I need to build.
@@ -76,7 +76,14 @@ I considered MySQL and PostgreSQL, then used **_[PostgreSQL and MySQL feature an
 
 ## Database ERD
 
-![ERD](/images/ON-THE-BLOCK/chat-database-erd.png)
+<WideFigure
+  src="/images/ON-THE-BLOCK/chat-database-erd.png"
+  alt="Entity–relationship diagram of the chat database"
+  width={2058}
+  height={804}
+  caption="Chat database schema for rooms, members, and messages."
+  originalLabel="Open original diagram"
+/>
 
 The parts that need explanation are below.
 

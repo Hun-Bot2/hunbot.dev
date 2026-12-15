@@ -7,14 +7,14 @@
 // the right. Below 1100px: one column, the explainer first, then the source
 // panel. The explainer keeps the blog's `.prose` body (src/styles/prose.css) and
 // leaves out everything that belongs to a post (comments, view counter,
-// feedback box, series navigation).
+// series navigation).
 //
 // In the body, a link to `#claim-n` is a chip for claim n of the ledger;
 // public/scripts/explainer-reader.js scrolls the source pane to it and flashes it.
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
-import FloatingLanguagePicker from '../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import ReadingControls from '../components/ReadingControls.astro';
 import ProvenanceBadge from '../components/library/ProvenanceBadge.astro';
 import SourceLanguageChip from '../components/library/SourceLanguageChip.astro';
@@ -22,7 +22,7 @@ import Backlinks from '../components/Backlinks.astro';
 import LinkPreview from '../components/LinkPreview.astro';
 import type { Backlink } from '../utils/backlinks';
 import ExplainerEyebrow from '../components/library/ExplainerEyebrow.astro';
-import { useTranslations, type UILanguage } from '../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../i18n/ui';
 import { formatPostDate } from '../utils/display';
 import Stamp from '../components/library/Stamp.astro';
 import { getExplainerUrl, getExplainersIndexUrl } from '../utils/explainers';
@@ -48,7 +48,7 @@ const contentLang = explainer.canonicalLanguage;
 // one canonical URL.
 const isCanonicalLanguage = lang === contentLang;
 const canonicalURL = new URL(getExplainerUrl(contentLang, explainer.id), Astro.site);
-const contentLangAttr = isCanonicalLanguage ? undefined : contentLang;
+const contentLangAttr = isCanonicalLanguage ? undefined : getDocumentLanguage(contentLang);
 const headingId = 'explainer-title';
 const reviewedAt = explainer.review.reviewedAt ? new Date(explainer.review.reviewedAt) : undefined;
 const sourceKindLabel = tk(`explainer.source.kind.${explainer.source.kind}`);
@@ -59,7 +59,7 @@ const claims = explainer.claims ?? [];
 const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverified' } as const;
 ---
 
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead
 			title={`${explainer.title} - Hun-Bot Blog`}
@@ -81,7 +81,6 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 
 	<body>
 		<Header />
-		<FloatingLanguagePicker belowTabs />
 		<ReadingControls lang={lang} />
 		<main id="main-content" class="article-page explainer-reader" data-post-lang={lang}>
 			<div class="reader-toolbar">
@@ -217,6 +216,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 		</main>
 		<LinkPreview />
 		<script type="module" src="/scripts/explainer-reader.js"></script>
+		<SiteFooter />
 	</body>
 </html>
 
@@ -405,7 +405,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 	   (h2 tops out at 2.125rem) and the dek reads clearly smaller. */
 	.explainer-title {
 		margin: 0;
-		font: 400 clamp(2rem, 1.4rem + 2.6vw, 3rem) / 1.2 var(--font-serif);
+		font: 700 clamp(2rem, 1.4rem + 2.6vw, 3rem) / 1.2 var(--font-display);
 		letter-spacing: -0.01em;
 		text-wrap: balance;
 	}
@@ -413,7 +413,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 	.explainer-dek {
 		max-width: 40ch;
 		margin: 0.9rem 0 1.25rem;
-		font: 400 clamp(1.0625rem, 0.95rem + 0.6vw, 1.3rem) / 1.55 var(--font-serif);
+		font: 700 clamp(1.0625rem, 0.95rem + 0.6vw, 1.3rem) / 1.55 var(--font-display);
 		letter-spacing: -0.005em;
 		color: var(--secondary);
 		text-wrap: pretty;
@@ -480,7 +480,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 	.prose a[href^='#claim-'] {
 		display: inline-block;
 		padding: 0.05rem 0.4rem;
-		border-radius: 4px;
+		border-radius: 0;
 		background: var(--paper-deep);
 		font: 400 0.75rem/1.6 var(--font-mono);
 		letter-spacing: 0.02em;
@@ -522,7 +522,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 	/* The original's title, set like a paper's title page. */
 	.source-title {
 		margin: 0;
-		font: 400 clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem) / 1.2 var(--font-serif);
+		font: 700 clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem) / 1.2 var(--font-display);
 		letter-spacing: -0.015em;
 		text-wrap: balance;
 		overflow-wrap: anywhere;
@@ -548,7 +548,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 		margin: 0 0 0.25rem;
 		padding-bottom: 0.45rem;
 		border-bottom: 1px solid var(--rule-strong);
-		font: 400 1.25rem/1.3 var(--font-serif);
+		font: 700 1.25rem/1.3 var(--font-display);
 		letter-spacing: -0.01em;
 	}
 
@@ -619,7 +619,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 
 	.ledger-claim {
 		margin: 0;
-		font: 400 1.0625rem/1.55 var(--font-serif);
+		font: 700 1.0625rem/1.55 var(--font-display);
 		overflow-wrap: anywhere;
 	}
 
@@ -704,7 +704,7 @@ const judgementTone = { agree: 'confirmed', doubt: 'doubt', unverified: 'unverif
 	}
 
 	.related-paper-title {
-		font: 400 1.0625rem/1.45 var(--font-serif);
+		font: 700 1.0625rem/1.45 var(--font-display);
 		overflow-wrap: anywhere;
 		transition: color var(--dur-2) var(--ease-standard);
 	}

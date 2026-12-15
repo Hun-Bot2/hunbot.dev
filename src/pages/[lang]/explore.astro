@@ -1,12 +1,21 @@
 ---
-// Explore: a relationship map of everything published (docs/plans/2026-10-08-explore-knowledge-graph.md).
-// Reads only the public artifact contract. Nothing here is inferred: the
-// projects are the declared series, the links are the contract's relations.
+// Explore: the blog as a place to look around instead of a list to search.
+// First the series map (docs/decisions/design-language-d.md, "Refinement
+// 2026-12-13"): every series as a line on one time axis, then each series as a
+// route to read in order. Below it, the relationship map of everything published
+// (docs/plans/2026-10-08-explore-knowledge-graph.md), which reads only the public
+// artifact contract. Nothing here is inferred: a line is a declared series, a
+// stop's order is its declared order, the links are the contract's relations.
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
-import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import KnowledgeGraph from '../../components/explore/KnowledgeGraph.astro';
-import { useTranslations, type UILanguage } from '../../i18n/ui';
+import SeriesRoute from '../../components/series/SeriesRoute.astro';
+import SeriesTimeline from '../../components/series/SeriesTimeline.astro';
+import { getAllPosts, getSeriesMap } from '../../utils/blog';
+import { formatPostDate } from '../../utils/display';
+import '../../styles/lists.css';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../i18n/ui';
 import { getPublicArtifactSet } from '../../utils/artifacts/load';
 import { formatArtifactDate, resolveHref, resolveText } from '../../utils/graph/display';
 
@@ -77,22 +86,257 @@ const graph = {
 	),
 };
 const title = `${tt('nav.explore')} - Hun-Bot Blog`;
+
+const map = getSeriesMap(await getAllPosts(), lang);
+const monthOf = (date: Date) => formatPostDate(date).slice(0, 7);
+const bucketLabel = (bucket: string) => tt(`blog.category-${bucket}`);
+const hasRelations = graph.relations.length > 0;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={tt('explore.meta.description')} lang={lang} />
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
-		<main id="main-content" class="atelier-page">
-			<h1 class="sr-only kg-title">{tt('nav.explore')}</h1>
-			<!-- The map uses nearly the full window width; the header, the title above and every other page keep their own frame. -->
-			<div class="kg-wide">
-				<KnowledgeGraph lang={lang} graph={graph} />
-			</div>
+		<main id="main-content" class="atelier-page explore-page">
+			<section class="subpage-intro">
+				<h1 class="eyebrow kg-title">{tt('nav.explore')}</h1>
+				<p class="explore-lead">{tt('series.map.lead')}</p>
+			</section>
+
+			{map.postCount > 0 && (
+				<section class="page-frame explore-section explore-timeline" aria-labelledby="series-map-title">
+					<h2 id="series-map-title" class="sr-only">{tt('series.map.title')}</h2>
+					<SeriesTimeline map={map} lang={lang} labelledBy="series-map-title" />
+				</section>
+			)}
+
+			{map.lines.length > 0 && (
+				<section class="page-frame explore-section" aria-labelledby="series-lines-title">
+					<div class="column-heading">
+						<h2 id="series-lines-title">{tt('series.lines.title')} · {map.lines.length}</h2>
+					</div>
+					<div class="series-lines">
+						{map.lines.map((line) => (
+							<article class="series-line" id={line.anchor} aria-labelledby={`${line.anchor}-title`}>
+								<header>
+									<p class="eyebrow">
+										{bucketLabel(line.bucket)} · {tt('series.parts').replace('{count}', String(line.stops.length))} · {monthOf(line.first)}{monthOf(line.first) !== monthOf(line.last) && ` – ${monthOf(line.last)}`}
+									</p>
+									<h3 id={`${line.anchor}-title`}>{line.name}</h3>
+									<p class="series-line-actions">
+										<a class="btn-pill" href={line.stops[0].url}>{tt('series.start')} <span aria-hidden="true">→</span></a>
+										{line.minutes !== null && <span>{tt('series.total-time').replace('{minutes}', String(line.minutes))}</span>}
+									</p>
+								</header>
+								<SeriesRoute stops={line.stops} lang={lang} label={line.name} />
+							</article>
+						))}
+					</div>
+				</section>
+			)}
+
+			{map.singles.length > 0 && (
+				<section class="page-frame explore-section" id="series-singles" aria-labelledby="series-singles-title">
+					<div class="column-heading">
+						<h2 id="series-singles-title">{tt('series.singles.title')} · {map.singles.length}</h2>
+					</div>
+					<ul class="single-list">
+						{map.singles.map((line) => (
+							<li id={line.anchor}>
+								<a href={line.stops[0].url}>
+									<span class="single-series">{line.name}</span>
+									<span class="single-title">{line.stops[0].title}</span>
+									<time datetime={line.stops[0].date.toISOString().slice(0, 10)}>{formatPostDate(line.stops[0].date)}</time>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			{map.loose.length > 0 && (
+				<section class="page-frame explore-section" aria-labelledby="series-loose-title">
+					<div class="column-heading">
+						<h2 id="series-loose-title">{tt('series.loose.title')} · {map.loose.length}</h2>
+						<a href={`/${lang}/blog/`}>{tt('home.latest.view-all')}</a>
+					</div>
+					<ul class="single-list">
+						{map.loose.map((stop) => (
+							<li>
+								<a href={stop.url}>
+									<span class="single-title">{stop.title}</span>
+									<time datetime={stop.date.toISOString().slice(0, 10)}>{formatPostDate(stop.date)}</time>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			<section class="explore-section explore-relations" aria-labelledby="series-relations-title">
+				<div class="page-frame">
+					<div class="column-heading">
+						<h2 id="series-relations-title">{tt('series.relations.title')}{hasRelations && ` · ${graph.relations.length}`}</h2>
+					</div>
+					<p class="explore-note">{tt('series.relations.lead')}</p>
+				</div>
+				<!-- The map uses nearly the full window width; the header, the title above and every other page keep their own frame. -->
+				<div class="kg-wide">
+					<KnowledgeGraph lang={lang} graph={graph} />
+				</div>
+			</section>
 		</main>
+		<SiteFooter />
 	</body>
 </html>
+
+<style>
+	.explore-lead,
+	.explore-note {
+		max-width: 44rem;
+		margin: 0;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+		color: var(--secondary);
+	}
+
+	.explore-section {
+		margin-top: 3.5rem;
+	}
+
+	.explore-timeline {
+		margin-top: 1.75rem;
+	}
+
+	/* Each series is a column: its facts, where to start, then the route. Columns
+	   keep their own height, so a long series does not stretch a short one. */
+	.series-lines {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.75rem clamp(2rem, 4vw, 4rem);
+		align-items: start;
+	}
+
+	@media (min-width: 760px) {
+		.series-lines {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1180px) {
+		.series-lines {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.series-line {
+		min-width: 0;
+		scroll-margin-top: calc(var(--header-height) + 1.5rem);
+	}
+
+	/* Arriving from a row of the timeline: the series that was asked for is marked. */
+	.series-line:target h3 {
+		box-shadow: inset 0 -0.5em 0 color-mix(in srgb, var(--accent) 22%, transparent);
+	}
+
+	.series-line header {
+		margin-bottom: 0.9rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.series-line .eyebrow {
+		margin-bottom: 0.4rem;
+	}
+
+	.series-line h3 {
+		display: inline;
+		margin: 0;
+		font: 700 1.375rem/1.3 var(--font-display);
+		letter-spacing: -0.02em;
+		overflow-wrap: anywhere;
+	}
+
+	.series-line-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin: 0.9rem 0 0;
+		font: 400 0.6875rem/1.5 var(--font-mono);
+		letter-spacing: 0.02em;
+		color: var(--secondary);
+	}
+
+	.series-line-actions .btn-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.25rem;
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	/* One-post series and posts outside a series: quiet rows in columns. */
+	.single-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: clamp(2rem, 4vw, 4rem);
+		margin: -0.6rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 760px) {
+		.single-list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1180px) {
+		.single-list {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.single-list li {
+		min-width: 0;
+		border-bottom: 1px solid var(--rule);
+		scroll-margin-top: calc(var(--header-height) + 1.5rem);
+	}
+
+	.single-list a {
+		display: grid;
+		gap: 0.1rem;
+		padding: 0.75rem 0;
+	}
+
+	.single-series,
+	.single-list time {
+		font: 400 0.6875rem/1.5 var(--font-mono);
+		letter-spacing: 0.04em;
+		color: var(--secondary);
+	}
+
+	.single-series {
+		text-transform: uppercase;
+	}
+
+	.single-title {
+		font: 700 0.9375rem/1.45 var(--font-sans);
+		letter-spacing: -0.01em;
+		overflow-wrap: anywhere;
+	}
+
+	.single-list a:hover .single-title {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	.explore-relations .explore-note {
+		margin-top: -0.6rem;
+	}
+</style>

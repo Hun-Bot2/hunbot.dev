@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { visit } from 'unist-util-visit';
 
 const directory = new URL('../components/editorial/', import.meta.url);
-const components = new Set(['Compare', 'Example', 'FolderTree', 'GeometricCover', 'WideFigure', 'Workflow']);
+const components = new Set(['Compare', 'Defense', 'Example', 'FolderTree', 'GeometricCover', 'Prerequisites', 'Slide', 'WideFigure', 'Workflow']);
 
 function addBindings(pattern, bindings) {
 	if (!pattern) return;

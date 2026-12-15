@@ -11,12 +11,9 @@ export const VIEW_RATE_LIMIT_MAX_REQUESTS = 30;
 /**
  * Redis key namespace for the deployment this code is running in.
  *
- * Vercel builds a Preview deployment for every push to every branch, and a preview runs
- * these same serverless functions. Whether it also reaches production's Redis depends
- * only on how the Upstash variables are scoped in the Vercel project — "All Environments"
- * is the dashboard default — and neither the request nor the response would reveal it.
- * A preview visit would then increment a live view count, and a preview test message
- * would land in the real feedback inbox.
+ * A Vercel preview can run the view-count route against production's Redis when
+ * both environments share credentials. Use separate key prefixes so a preview
+ * visit cannot increment a production count.
  *
  * Production keeps the bare, historical prefixes, so no existing key is migrated. Every
  * other Vercel environment writes under its own namespace and can never touch a key

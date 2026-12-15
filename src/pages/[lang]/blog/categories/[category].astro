@@ -1,10 +1,10 @@
 ---
 import BaseHead from '../../../../components/BaseHead.astro';
 import Header from '../../../../components/Header.astro';
+import SiteFooter from '../../../../components/SiteFooter.astro';
 import PostListCard from '../../../../components/blog/PostListCard.astro';
 import '../../../../styles/lists.css';
-import FloatingLanguagePicker from '../../../../components/FloatingLanguagePicker.astro';
-import { useTranslations, type UILanguage } from '../../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../../i18n/ui';
 import { getBlogLanguageFromId } from '../../../../utils/blog-routing';
 import { getAllPosts, filterPostsByLanguage, getCategoryKey, sortPostsByDateDesc } from '../../../../utils/blog';
 
@@ -51,7 +51,7 @@ const categoryDescription = `${t('blog.categories-title')}: ${categoryValue}`;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(currentLang)}>
     <head>
         <BaseHead
             title={categoryName}
@@ -61,8 +61,7 @@ const categoryDescription = `${t('blog.categories-title')}: ${categoryValue}`;
         />
     </head>
     <body>
-        <Header />
-        <FloatingLanguagePicker availableLangs={categoryAvailableLangs} />
+        <Header availableLangs={categoryAvailableLangs} />
 
         <main id="main-content" class="atelier-page">
             <section class="subpage-intro">
@@ -87,6 +86,7 @@ const categoryDescription = `${t('blog.categories-title')}: ${categoryValue}`;
                 )}
             </div>
         </main>
+    	<SiteFooter />
     </body>
 </html>
 
@@ -107,7 +107,7 @@ const categoryDescription = `${t('blog.categories-title')}: ${categoryValue}`;
     .category-title {
         margin: 0;
         overflow-wrap: anywhere;
-        font: 400 clamp(2rem, 4.5vw, 3.25rem) / 1.1 var(--font-serif);
+        font: 700 clamp(2rem, 4.5vw, 3.25rem) / 1.1 var(--font-display);
         letter-spacing: -0.03em;
     }
 

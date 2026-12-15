@@ -12,7 +12,7 @@ For that reason, PPTX is treated as an optional source download only. The primar
 
 ## Backendless Scope
 
-This feature does not add a document server, database, authentication, upload flow, serverless conversion endpoint, browser-side PPTX parser, PDF.js, Office viewer, Google Slides viewer, OneDrive embed, or external SaaS document viewer. Any conversion from PPTX to PDF, HTML, or images must happen outside this PR before assets are committed.
+Public rendering uses static files and the Astro components. Export PPTX and other editable documents with their authoring tool. Use the local PDF preview for an exported PDF.
 
 ## HTML Decks
 
@@ -26,9 +26,39 @@ sandbox="allow-scripts"
 
 This allows local Slidev, Reveal.js, or hand-written HTML decks to run presentation JavaScript while avoiding forms, popups, top navigation, and same-origin access by default. If a future deck truly needs `allow-same-origin`, review that deck separately and document the reason before relaxing the sandbox.
 
+## Slide Images From A PDF
+
+`npm run deck:slides -- <deck-id>` renders the deck's `pdfUrl` into `slides/001.jpg` and onward beside the PDF (1600 px wide JPEG, through `pdftoppm` from poppler on the author's machine) and prints the three fields to set in `src/data/decks.ts`. It refuses to overwrite an existing `slides/` folder. Nothing runs at build time and no dependency is added. A deck with slide images is shown by `PresentationEmbed` as a viewer, and its slides can be placed one by one in an article with the `Slide` tag ([writing components](../content/writing/components.md)).
+
 ## PDF Fallbacks
 
 PDF is the recommended fallback for most decks because it is static, easy to inspect, and broadly supported by browsers. `PresentationEmbed` does not inline PDF through PDF.js. It shows an `Open PDF` action when `pdfUrl` is configured.
+
+## Preview A PDF Import Locally
+
+Two commands read a deck PDF. `deck:preview` (below) renders only the pages you select into a temporary folder with a manifest, for reviewing pages, notes and sources before anything is published. `deck:slides` (above) renders every page into the deck's public `slides/` folder, ready for `DeckMeta.slides` and the `Slide` tag. Preview first when only some pages should be public.
+
+Use Node 24 and the local Poppler commands `pdfinfo` and `pdftoppm`. Select the pages to review in a JSON file. Give each page a stable ID based on its content and use the current PDF's one-based page number.
+
+```json
+{
+  "deckId": "paper-project",
+  "slides": [
+    { "id": "overview", "page": 1, "title": "Project overview" },
+    { "id": "design", "page": 4, "sources": ["Paper Project Deck, original page 4"] }
+  ]
+}
+```
+
+```sh
+npm run deck:preview -- public/decks/paper-project/paper-project.pdf /path/to/page-map.json
+npm run deck:preview -- /path/to/revised.pdf /path/to/revised-map.json /path/to/previous/manifest.json
+```
+
+- The command prints the path to `manifest.json` after generating the selected JPEGs and thumbnails in a private temporary folder outside the repository. The manifest lists the full PDF page count, SHA-256 revision, Poppler version, selected page dimensions in points and rotation, and stable image paths. The original PDF stays at its input path. Keep any preview you need to reuse before the OS clears temporary files.
+- For a revision, check the new PDF and map each retained slide ID to its new page number. Omitted `title`, `alt`, `notes`, and `sources` carry forward for retained IDs. Use an empty string or empty `sources` array to clear a field. The `changes` list shows added or omitted IDs, moved pages, changed display image bytes, and changed annotations. Compare the image and note together. A renderer upgrade can also change image bytes.
+- `anchor` identifies the logical slide for future HTML links. `sourceFragment` is the current PDF page fragment, such as `#page=4`. Attach it only to a URL for the same PDF revision. A failed import leaves the previous preview usable. For recovery, retain its manifest and generated assets together.
+- Review the selected images, descriptions, and sources before publishing. Only approved slide images go under `public/decks/` and into `DeckMeta.slides`, in the manifest's page order. Keep thumbnails in a separate directory if publishing them. The existing viewer uses slide image paths. The preview manifest's anchors, thumbnails, and notes are available for review and later integration.
 
 ## PPTX Source Downloads
 

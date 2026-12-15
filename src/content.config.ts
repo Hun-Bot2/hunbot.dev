@@ -106,6 +106,14 @@ const blog = defineCollection({
 		series: z.string().optional(),
 		seriesOrder: z.coerce.number().optional(),
 		draft: z.boolean().optional().default(false),
+		// Engineering journal (docs/decisions/engineering-journal.md, Phase 1).
+		// A `log` is a short dated entry on work in progress: what was tried,
+		// what broke, what was decided. It is a blog entry like any other (same
+		// routes, feed and search) and is listed without a cover.
+		kind: z.enum(['post', 'log']).default('post'),
+		// How finished the writing is, when the author says so. Nothing is
+		// assumed for an entry that does not declare it.
+		stage: z.enum(['notes', 'growing', 'settled']).optional(),
 		// Optional editorial presentation; absent means the existing article layout.
 		editorial: z.object({
 			motif: z.enum(coverMotifs).optional(),

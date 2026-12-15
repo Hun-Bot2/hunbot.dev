@@ -1,6 +1,6 @@
 # Codebase Health Audit
 
-Audited: 2026-09-10. Measured against the committed state at `0ae6d1e`.
+Historical audit of `0ae6d1e`, measured 2026-09-10. See the [current code map](code-map.md) and [CI workflow](../../.github/workflows/ci.yml) for present-day routes and checks.
 
 Purpose: establish what is actually good, what is actually broken, and what modern Astro practice this site does and does not follow. Written to support a decision about where to invest, not to justify a rewrite.
 

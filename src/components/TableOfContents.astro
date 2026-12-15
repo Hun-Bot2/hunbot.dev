@@ -1,224 +1,110 @@
 ---
+// "On this page": the post's headings as links.
+//
+// On a wide screen it is a rail beside the text that stays in view and marks
+// the section being read (the accent means "you are here"). Below that it is a
+// closed disclosure above the text. With `headings` the list is in the HTML and
+// works without a script; without them the script builds it from the page.
+import type { MarkdownHeading } from 'astro';
 import { useTranslations } from '../i18n/ui';
 import type { UILanguage } from '../i18n/ui';
 
 type Props = {
 	lang?: UILanguage;
+	headings?: MarkdownHeading[];
 };
 
-const { lang = 'ko' } = Astro.props as Props;
+const { lang = 'ko', headings } = Astro.props as Props;
 const t = useTranslations(lang);
+const items = (headings ?? []).filter((heading) => heading.depth <= 3 && heading.text.trim());
+const known = headings !== undefined;
+// A list of one is not a table of contents.
+const show = !known || items.length >= 2;
 ---
 
-<!--
-	Table of contents as a compact dropdown: a small, draggable paper pill that opens
-	a popover of the post's headings right under it (link styles live in
-	src/styles/prose.css). Never a permanent column.
--->
-<button
-	type="button"
-	id="toc-trigger"
-	class="btn-pill"
-	aria-label={t('toc.toggle')}
-	aria-expanded="false"
-	aria-controls="table-of-contents"
->
-	<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-		<path d="M4 6h16M4 12h16M4 18h8" />
-	</svg>
-	<span class="toc-trigger-label">{t('toc.title')}</span>
-</button>
-
-<nav id="table-of-contents" class="article-toc" aria-label={t('toc.title')}>
-	<h2 class="article-toc-title">{t('toc.title')}</h2>
-	<ul id="toc-list"></ul>
-</nav>
-
-<style is:global>
-	#toc-trigger {
-		position: fixed;
-		top: 12rem;
-		right: var(--float-inset);
-		z-index: 90;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 36px;
-		background: var(--paper);
-		cursor: grab;
-		user-select: none;
-		-webkit-user-select: none;
-	}
-
-	@media (max-width: 639px) {
-		#toc-trigger {
-			top: 8.5rem;
-			right: 0.75rem;
-			padding: 0.4rem 0.65rem;
-		}
-
-		#toc-trigger .toc-trigger-label {
-			display: none;
-		}
-	}
-
-	#toc-trigger.active {
-		border-color: var(--ink);
-	}
-
-	#toc-trigger.is-dragging {
-		cursor: grabbing;
-	}
-
-	/* Placed under the trigger by placePopover(); small, scrolls inside itself. */
-	#table-of-contents {
-		position: fixed;
-		z-index: 95;
-		width: min(18rem, calc(100vw - 1.5rem));
-		max-height: min(60vh, 24rem);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		padding: 0.75rem 1rem 0.5rem;
-		border: 1px solid var(--rule-strong);
-		background: var(--paper);
-		visibility: hidden;
-		opacity: 0;
-		pointer-events: none;
-		transition: opacity var(--dur-1) var(--ease-standard), visibility var(--dur-1);
-	}
-
-	#table-of-contents.visible {
-		visibility: visible;
-		opacity: 1;
-		pointer-events: auto;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		#table-of-contents {
-			transition: none;
-		}
-	}
-</style>
+{show && (
+	<nav id="table-of-contents" class="article-toc" aria-labelledby="toc-title" data-pagefind-ignore data-from-page={known ? undefined : ''}>
+		<details open>
+			<summary id="toc-title" class="article-toc-title">{t('toc.title')}</summary>
+			<ol id="toc-list">
+				{items.map((heading) => (
+					<li><a class={`toc-link toc-h${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a></li>
+				))}
+			</ol>
+		</details>
+		<script is:inline>
+			// Before first paint: closed where it sits above the text, open as a rail.
+			(function () {
+				var toc = document.getElementById('table-of-contents');
+				var box = toc && toc.querySelector('details');
+				if (!box) return;
+				var rail = window.matchMedia('(min-width: 1180px)');
+				var sync = function () { box.open = rail.matches; };
+				sync();
+				rail.addEventListener('change', sync);
+				// The rail has no closed state: its label is not a control there.
+				box.addEventListener('toggle', function () { if (rail.matches && !box.open) box.open = true; });
+			})();
+		</script>
+	</nav>
+)}
 
 <script>
-	import { makeDraggable, placePopover } from '../utils/floating';
+	const toc = document.getElementById('table-of-contents');
+	const list = document.getElementById('toc-list');
+	const box = toc?.querySelector('details');
 
-	document.addEventListener('DOMContentLoaded', () => {
-		const idleCallback = (window as typeof window & { requestIdleCallback?: (cb: IdleRequestCallback) => number }).requestIdleCallback;
-
-		const initTOC = () => {
-			const tocTrigger = document.getElementById('toc-trigger');
-			const tocContainer = document.getElementById('table-of-contents');
-			const tocList = document.getElementById('toc-list');
-
-			if (!tocTrigger || !tocContainer || !tocList) return;
-
-			const headings = Array.from(
-				document.querySelectorAll<HTMLElement>('.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6'),
-			);
-
-			if (headings.length === 0) {
-				tocTrigger.style.display = 'none';
-				tocContainer.style.display = 'none';
-				return;
-			}
-
-			headings.forEach((heading, index) => {
+	if (toc && list && box) {
+		// Layouts that do not pass their headings: build the list from the page.
+		if (toc.hasAttribute('data-from-page')) {
+			const found = Array.from(document.querySelectorAll<HTMLElement>('.prose :is(h1, h2, h3)'));
+			found.forEach((heading, index) => {
 				if (!heading.id) heading.id = `heading-${index}`;
-
-				const li = document.createElement('li');
-				const a = document.createElement('a');
-				a.href = `#${heading.id}`;
-				a.textContent = heading.textContent || '';
-				a.className = `toc-link toc-${heading.tagName.toLowerCase()}`;
-				li.appendChild(a);
-				tocList.appendChild(li);
+				const item = document.createElement('li');
+				const link = document.createElement('a');
+				link.href = `#${heading.id}`;
+				link.textContent = heading.textContent ?? '';
+				link.className = `toc-link toc-${heading.tagName.toLowerCase()}`;
+				item.appendChild(link);
+				list.appendChild(item);
 			});
+			if (found.length < 2) toc.hidden = true;
+		}
 
-			const tocLinks = Array.from(tocList.querySelectorAll<HTMLAnchorElement>('a'));
+		const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('a'));
+		const targets = links
+			.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+			.filter((target): target is HTMLElement => target !== null);
+		const rail = window.matchMedia('(min-width: 1180px)');
 
-			const setOpen = (open: boolean) => {
-				if (open) positionPanel();
-				tocContainer.classList.toggle('visible', open);
-				if (open) tocList.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
-				tocTrigger.classList.toggle('active', open);
-				tocTrigger.setAttribute('aria-expanded', String(open));
-			};
+		// Above the text the list closes once a section is chosen.
+		list.addEventListener('click', (event) => {
+			if (event.target instanceof HTMLAnchorElement && !rail.matches) box.open = false;
+		});
 
-			// The dropdown opens under the trigger wherever it has been dragged to.
-			const positionPanel = () => placePopover(tocTrigger, tocContainer);
-			const drag = makeDraggable(tocTrigger, {
-				storageKey: 'hunbot-float-toc',
-				onMove: () => {
-					if (tocContainer.classList.contains('visible')) positionPanel();
-				},
-			});
-			window.addEventListener('resize', () => {
-				if (tocContainer.classList.contains('visible')) positionPanel();
-			});
-
-			tocTrigger.addEventListener('click', (e) => {
-				e.stopPropagation();
-				if (drag.wasDragged()) return;
-				setOpen(!tocContainer.classList.contains('visible'));
-			});
-
-			// Close on outside click and Escape.
-			document.addEventListener('click', (e) => {
-				const target = e.target;
-				if (target instanceof Node && !tocContainer.contains(target) && !tocTrigger.contains(target)) {
-					setOpen(false);
-				}
-			});
-
-			document.addEventListener('keydown', (e) => {
-				if (e.key === 'Escape') setOpen(false);
-			});
-
-			// Smooth scroll; the panel closes after navigating.
-			tocLinks.forEach((link) => {
-				link.addEventListener('click', (e) => {
-					e.preventDefault();
-					const target = document.getElementById(link.getAttribute('href')?.slice(1) ?? '');
-					if (!target) return;
-
-					window.scrollTo({
-						top: target.getBoundingClientRect().top + window.scrollY - 88,
-						behavior: 'smooth',
-					});
-					setOpen(false);
-				});
-			});
-
-			// Highlight the section currently at the top of the viewport.
-			const updateActiveLink = () => {
-				let current: HTMLElement | null = null;
-				for (const heading of headings) {
-					if (heading.getBoundingClientRect().top <= 120) current = heading;
-				}
-
-				tocLinks.forEach((link) => {
-					link.classList.toggle('active', current !== null && link.getAttribute('href') === `#${current.id}`);
-				});
-			};
-
-			let scrollTicking = false;
-			window.addEventListener('scroll', () => {
-				if (scrollTicking) return;
-				scrollTicking = true;
-				requestAnimationFrame(() => {
-					updateActiveLink();
-					scrollTicking = false;
-				});
-			});
-
-			updateActiveLink();
+		// Mark the section at the top of the viewport.
+		const mark = () => {
+			let current: HTMLElement | null = null;
+			for (const target of targets) {
+				if (target.getBoundingClientRect().top <= 120) current = target;
+			}
+			for (const link of links) {
+				const on = current !== null && decodeURIComponent(link.hash.slice(1)) === current.id;
+				link.classList.toggle('active', on);
+				if (on) link.setAttribute('aria-current', 'location');
+				else link.removeAttribute('aria-current');
+			}
 		};
 
-		if (idleCallback) {
-			idleCallback(() => initTOC());
-		} else {
-			setTimeout(initTOC, 120);
-		}
-	});
+		let ticking = false;
+		window.addEventListener('scroll', () => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(() => {
+				mark();
+				ticking = false;
+			});
+		}, { passive: true });
+		mark();
+	}
 </script>

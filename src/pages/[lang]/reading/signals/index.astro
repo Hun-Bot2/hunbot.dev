@@ -10,12 +10,12 @@
 // No autonomous motion on this view.
 import BaseHead from '../../../../components/BaseHead.astro';
 import Header from '../../../../components/Header.astro';
-import FloatingLanguagePicker from '../../../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../../../components/SiteFooter.astro';
 import LibraryFilterBar from '../../../../components/library/LibraryFilterBar.astro';
 import SectionTabs from '../../../../components/SectionTabs.astro';
 import SignalRow from '../../../../components/library/SignalRow.astro';
 import { getCollection } from 'astro:content';
-import { useTranslations, type UILanguage } from '../../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../../i18n/ui';
 import { getReadingViewData } from '../../../../utils/reading-views';
 import { getPublishedSignals, getSignalLineage, getSignalSlug, getSignalsUrl, groupSignalsByDay, signalVerdicts } from '../../../../utils/signals';
 import '../../../../styles/lists.css';
@@ -55,7 +55,7 @@ const dayLabel = (day: string) => day.replaceAll('-', '.');
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} canonicalURL={canonicalURL.href} lang={lang} availableLangs={['ko']} />
 		{!isCanonical && <meta name="robots" content="noindex, follow" />}
@@ -66,7 +66,6 @@ const dayLabel = (day: string) => day.replaceAll('-', '.');
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker belowTabs />
 		<main id="main-content" class="atelier-page" data-pagefind-body={isCanonical ? true : undefined}>
 			<section class="subpage-intro subpage-intro--flush">
 				<h1 class="eyebrow">{t('reading.title')}</h1>
@@ -106,6 +105,7 @@ const dayLabel = (day: string) => day.replaceAll('-', '.');
 			<div class="page-frame" data-blog-empty hidden><p class="signal-empty">{t('signal.filter-no-results')}</p></div>
 		</main>
 		<script type="module" src="/scripts/blog-filters.js"></script>
+		<SiteFooter />
 	</body>
 </html>
 

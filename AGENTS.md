@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> **Start here for rules. For code structure, see [`CLAUDE.md`](./CLAUDE.md).**
+> Start here for rules. Open the [documentation index](docs/README.md) or [code map](docs/architecture/code-map.md) as the task requires.
 
 ## 1. Project Context
 
@@ -10,8 +10,8 @@ Expected project shape:
 - Astro pages and layouts under `src/pages`, `src/layouts`, and `src/components`.
 - Blog content under `src/content/blog/{ko,jp,en}/...` as Markdown/MDX.
 - Public images, PDFs, fonts, and browser scripts under `public/`.
-- Minimal dynamic behavior through serverless API routes, currently only page views backed by Upstash Redis-style REST credentials.
-- Local LLM translation/curation workflow is documented in project docs/content, but generated translations must still be reviewed by a human before publication.
+- The only public serverless API is `/api/views`, backed by Upstash Redis. `npm run product:validate` enforces the API allowlist.
+- Human review is required before publishing generated translations and curated content. See the [content workflow](docs/content/workflow.md).
 
 Do not recommend or implement migration to Next.js, Remix, a CMS, Supabase, or a full-stack architecture unless a later task explicitly asks for it.
 
@@ -38,9 +38,9 @@ rendering, run `npm run blog:validate` and the build. Keep publication a separat
 
 Package manager: `npm` (`package-lock.json` is present).
 
-- Install: `npm install`
+- Install from the lockfile: `npm ci`
 - Dev server: `npm run dev` (`astro dev`)
-- Build: `npm run build` (`astro build`)
+- Build: `npm run build` (Astro and the static Pagefind index)
 - Preview: `npm run preview` (`astro preview`)
 - Astro CLI passthrough: `npm run astro`
 - Test: `npm test` (`node --test test/*.test.mjs`)
@@ -48,16 +48,12 @@ Package manager: `npm` (`package-lock.json` is present).
   `engines` allows `>=24`, so a newer local Node installs and runs without complaint —
   and will happily accept syntax and CLI behaviour that Node 24 rejects. Run `nvm use`
   before trusting a local green run; a suite that passes only on your machine has not passed.
-- Lint: Not currently defined
-- Typecheck: Not currently defined
-
-Major dependencies include `astro`, `@astrojs/vercel`, `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/sitemap`, `@astrojs/tailwind`, `@upstash/redis`, `sharp`, `remark-math`, `rehype-katex`, and `unist-util-visit`. There is no separate `devDependencies` section at the time this file was written.
 
 ## 4. Architecture Conventions
 
-- Use Astro Content Collections from `src/content.config.ts`. Blog entries are loaded from `src/content/blog` and must satisfy the frontmatter schema: `title`, `description`, `pubDate`, optional `updatedDate`, `heroImage`, `tags`, `category`, `series`, `seriesOrder`, and `draft`. Posts with `draft: true` are excluded from all public listings, sitemap, and RSS.
+- Treat `src/content.config.ts` as the frontmatter schema. Use `getAllPosts()` for public blog content so detail pages, listings, RSS, and sitemap share the draft and publication-quality filters. Frontmatter-free previews are served only by the development server.
 - Keep content language directories as `ko`, `jp`, and `en`. Content IDs include the language prefix; route code removes that prefix when building URLs.
-- Current localized routes live under `src/pages/[lang]/`. Blog posts are served by `src/pages/[lang]/blog/[...slug].astro`; blog index, tags, and categories are also language scoped.
+- Localized routes live under `src/pages/[lang]/`. Blog detail, index, and category pages are language scoped. Tags are exposed through the blog's filters.
 - Although Astro i18n has `ko` as the default locale, the current site heavily uses `/ko/...` links and root redirects to `/ko/`. Do not assume Korean URLs are unprefixed without checking the existing route helpers and generated output.
 - `BaseHead.astro` owns global CSS import, canonical links, alternate `hreflang`, Open Graph/Twitter metadata, font loading, analytics scripts, and structured data. Treat it as SEO-critical.
 - `src/pages/rss.xml.js`, `src/pages/sitemap.xml.ts`, `public/robots.txt`, and the `@astrojs/sitemap` integration are discovery-critical. Preserve feed and sitemap behavior unless explicitly changing it.
@@ -71,9 +67,10 @@ When changing code or content, choose verification based on risk:
 
 - Run `npm run build` for route, content collection, MDX, RSS, sitemap, and Astro integration changes.
 - Manually verify affected localized pages at `/ko/...`, `/jp/...`, and `/en/...` when touching routing, language pickers, `BaseHead`, or content IDs.
-- For pure helpers such as slug, route, category, or read-time logic, prefer adding focused unit tests if a test setup is introduced later.
-- For build-time content behavior, prefer validation scripts that inspect generated paths, required frontmatter, canonical links, and alternate language links.
-- If automated tests are absent, document the manual checklist used and any verification not run.
+- Run `npm test` for changes to tested helpers and validators. Add a focused case when existing tests would miss the regression.
+- For public route or metadata changes, run `npm run routes:validate`, `npm run seo:validate`, and `npm run links:validate` after the build. For public assets use `npm run perf:budget`.
+- For API or CSP changes, use the relevant `npm run product:validate`, `npm run views:validate`, and `npm run csp:validate` checks. See [CI](.github/workflows/ci.yml) for the full sequence.
+- Report checks that failed, were skipped, or were blocked by unrelated working-tree changes.
 
 ## 6. Security Rules
 

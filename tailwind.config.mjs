@@ -21,7 +21,7 @@ export default {
 				accent: 'var(--accent)',
 			},
 			fontFamily: {
-				serif: ['var(--font-serif)'],
+				serif: ['var(--font-display)'],
 				sans: ['var(--font-sans)'],
 				mono: ['var(--font-mono)'],
 			},

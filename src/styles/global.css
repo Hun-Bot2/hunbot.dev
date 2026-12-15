@@ -39,6 +39,44 @@
 }
 
 /* 전역 기본 요소 (토큰: tokens.css) */
+/* Korean breaks between words, Japanese follows strict line-breaking rules:
+   the same two rules as the portfolio. */
+html:lang(ko) {
+	word-break: keep-all;
+	overflow-wrap: break-word;
+}
+
+html:lang(ja) {
+	line-break: strict;
+	/* An eighth of an em of air between Japanese and the Latin or digits set in it,
+	   where the author left no space; an opening bracket sits flush at the start
+	   of a line. Both are ignored where unsupported. */
+	text-autospace: normal;
+	text-spacing-trim: trim-start;
+}
+
+/* Short Japanese text (titles, headings, table cells, list entries) breaks
+   between phrases, not inside a word. Running text keeps the ordinary rule: a
+   paragraph broken only at phrases has a ragged edge worse than the breaks. */
+html:lang(ja) :is(h1, h2, h3, h4, th, td, dt, figcaption, .article-lead, .entry-title, .entry-desc, .toc-link, .route-title, .tl-label) {
+	word-break: auto-phrase;
+}
+
+/* Hangul and kana have no italic. A browser fakes one by slanting the upright
+   face, which blurs the strokes; here only a font with a real italic (the
+   Latin one) slants, and emphasis in CJK is carried by weight. */
+html:is(:lang(ko), :lang(ja)) {
+	font-synthesis-style: none;
+}
+
+html:is(:lang(ko), :lang(ja)) :is(em, i) {
+	font-weight: 600;
+}
+
+html:is(:lang(ko), :lang(ja)) blockquote {
+	font-style: normal;
+}
+
 html {
   font-size: var(--fontSize-root);
   font-family: var(--font-sans);
@@ -103,14 +141,8 @@ body {
 
 /* Layout wrapper (docs/plans/2026-10-03-atelier-redesign.md §3.4) */
 .page-frame {
-	width: min(calc(100% - 32px), var(--content-max));
+	width: min(calc(100% - 2 * var(--gutter)), var(--content-max));
 	margin-inline: auto;
-}
-
-@media (min-width: 640px) {
-	.page-frame {
-		width: min(calc(100% - 64px), var(--content-max));
-	}
 }
 
 /* Shared Atelier vocabulary: labels, section heads, rows, chips. */
@@ -134,7 +166,7 @@ body {
 
 .column-heading :where(h1, h2) {
 	margin: 0;
-	font: 400 1.75rem/1.2 var(--font-serif);
+	font: 700 1.375rem/1.25 var(--font-display);
 	letter-spacing: -0.02em;
 }
 
@@ -146,16 +178,10 @@ body {
 }
 
 .subpage-intro {
-	width: min(calc(100% - 32px), var(--content-max));
+	width: min(calc(100% - 2 * var(--gutter)), var(--content-max));
 	margin-inline: auto;
 	padding: 2rem 0 0.875rem;
 	border-bottom: 1px solid var(--rule-strong);
-}
-
-@media (min-width: 640px) {
-	.subpage-intro {
-		width: min(calc(100% - 64px), var(--content-max));
-	}
 }
 
 /* Library views: the tab bar's own bottom rule is the one line under the chrome. */
@@ -208,11 +234,11 @@ body {
 	display: inline-flex;
 	align-items: center;
 	width: max-content;
-	padding: 0.15rem 0.55rem;
-	border: 1px solid var(--rule-strong);
-	border-radius: 999px;
+	padding: 0.15rem 0.5rem;
+	border: 1px solid var(--rule);
+	border-radius: 0;
 	font: 400 0.6875rem/1.4 var(--font-mono);
-	letter-spacing: 0.06em;
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--secondary);
 }
@@ -264,7 +290,7 @@ body {
 .btn-pill {
 	padding: 0.4rem 0.9rem;
 	border: 1px solid var(--rule-strong);
-	border-radius: 999px;
+	border-radius: 0;
 	background: transparent;
 	font: 400 0.6875rem/1.4 var(--font-mono);
 	letter-spacing: 0.09em;
@@ -293,7 +319,7 @@ body {
 }
 
 .consent-banner__title {
-	font: 500 1rem/1.4 var(--font-serif);
+	font: 700 1rem/1.4 var(--font-display);
 }
 
 .consent-banner__body {
@@ -320,13 +346,13 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: var(--font-serif);
+	font-family: var(--font-display);
 	margin-top: var(--spacing-0);
 	margin-bottom: var(--spacing-8);
 	line-height: var(--lineHeight-tight);
 	letter-spacing: -0.02em;
-	font-weight: 400;
-	scroll-margin-top: 5rem;
+	font-weight: 700;
+	scroll-margin-top: calc(var(--header-height) + 1.5rem);
 }
 
 strong, b {
@@ -355,7 +381,7 @@ blockquote {
 	margin-left: calc(-1 * var(--spacing-6));
 	margin-right: var(--spacing-8);
 	padding: var(--spacing-0) var(--spacing-0) var(--spacing-0) var(--spacing-6);
-	border-left: var(--spacing-1) solid var(--accent);
+	border-left: var(--spacing-1) solid var(--ink);
 	font-size: var(--fontSize-2);
 	font-style: italic;
 	margin-bottom: var(--spacing-8);
@@ -385,7 +411,7 @@ table {
 img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
+	border-radius: 0;
 }
 
 /* Tables */
@@ -438,8 +464,8 @@ hr {
 }
 
 ::-webkit-scrollbar-thumb {
-	background: var(--rule-strong);
-	border-radius: 10px;
+	background: var(--faint);
+	border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {

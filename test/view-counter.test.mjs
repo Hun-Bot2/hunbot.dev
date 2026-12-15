@@ -70,8 +70,6 @@ test('a preview deployment cannot produce a key production reads', () => {
     `pageviews:${slug}`,
     `history:2001%3Adb8%3A%3A1:${slug}`,
     `ratelimit:views:2001%3Adb8%3A%3A1`,
-    'feedback:inbox',
-    `ratelimit:feedback:2001%3Adb8%3A%3A1`,
   ]) {
     assert.notEqual(preview(key), production(key));
     assert.ok(preview(key).startsWith('preview:'));

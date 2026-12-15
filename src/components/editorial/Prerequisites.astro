@@ -1,0 +1,30 @@
+---
+// What a reader should already know, as ordinary links written by the author
+// (docs/decisions/engineering-journal.md, Phase 2). Because they are real
+// links in the text, the linked post, explainer or Library item lists this
+// entry under "이 페이지를 언급한 글" (src/utils/backlinks.ts) with no extra
+// declaration, and scripts/validate-internal-links.mjs checks them.
+import { useTranslations, type UILanguage } from '../../i18n/ui';
+
+interface Props {
+	title?: string;
+}
+
+const lang = (Astro.url.pathname.match(/^\/(?:__drafts\/)?(ko|jp|en)(?:\/|$)/)?.[1] ?? 'ko') as UILanguage;
+const t = useTranslations(lang);
+const { title = t('prerequisites.title') } = Astro.props;
+---
+<aside class="prerequisites" aria-label={title}>
+	<p class="prerequisites__title">{title}</p>
+	<div class="prerequisites__list"><slot /></div>
+	<p class="prerequisites__skip">{t('prerequisites.skip')}</p>
+</aside>
+<style>
+.prerequisites { margin-block:2rem 2.5rem; padding:1.1rem 1.25rem 1rem; border:1px solid var(--rule); border-left:2px solid var(--accent); }
+.prerequisites__title { margin:0 0 .6rem; color:var(--secondary); font:400 .6875rem/1.45 var(--font-mono); letter-spacing:.09em; text-transform:uppercase; }
+.prerequisites__list > :global(ul), .prerequisites__list > :global(ol) { margin:0; padding-left:1.1rem; }
+.prerequisites__list :global(li) { margin-block:.3rem; }
+.prerequisites__list > :global(:first-child) { margin-top:0; }
+.prerequisites__list > :global(:last-child) { margin-bottom:0; }
+.prerequisites__skip { margin:.8rem 0 0; color:var(--secondary); font-size:.8125rem; line-height:1.6; }
+</style>

@@ -17,14 +17,10 @@ assert.match(cspHeader.value, /object-src 'none'/);
 assert.match(cspHeader.value, /base-uri 'self'/);
 assert.match(cspHeader.value, /frame-ancestors 'none'/);
 
+// The header has no menu to open (every place is visible at every width), so
+// it needs no menu script. It must not gain an inline one either.
 const header = read('src/components/Header.astro');
-assert.match(header, /\/scripts\/header-menu\.js/);
-assert.doesNotMatch(header, /mobile menu toggle/i);
-
-const headerMenu = read('public/scripts/header-menu.js');
-assert.match(headerMenu, /menuToggle/);
-assert.match(headerMenu, /mobileMenu/);
-assert.match(headerMenu, /instanceof Node/);
+assert.doesNotMatch(header, /<script\s+is:inline/);
 
 const inventory = read('docs/ops/csp.md');
 assert.match(inventory, /Header\.astro/);

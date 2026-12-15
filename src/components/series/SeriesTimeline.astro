@@ -1,0 +1,426 @@
+---
+// The overview of the series map: one row per series on a shared time axis.
+// A dot is a post at its publication date and a rule joins a series from its
+// first post to its last, so a reader sees at a glance what was written, when,
+// and what ran side by side. Server-rendered HTML with percent positions: no
+// script, crisp text at every width, and every dot is a real link.
+// (docs/decisions/design-language-d.md, "Refinement 2026-12-13".)
+import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { formatPostDate } from '../../utils/display';
+import type { SeriesMap, SeriesStop } from '../../utils/series-map';
+import LabSwitch from '../lab/LabSwitch.astro';
+
+interface Props {
+	map: SeriesMap;
+	lang: UILanguage;
+	/** Where the series' own sections are: '' on the map page, its URL elsewhere. */
+	mapUrl?: string;
+	labelledBy?: string;
+}
+
+const { map, lang, mapUrl = '', labelledBy } = Astro.props;
+const t = useTranslations(lang);
+const parts = (count: number) => t('series.parts').replace('{count}', String(count));
+
+type Row = { name: string; href: string | null; count: string; stops: SeriesStop[]; span: [number, number] | null; series: boolean };
+const others = [...map.singles.map((line) => line.stops[0]), ...map.loose].sort((a, b) => a.x - b.x);
+const rows: Row[] = [
+	...map.lines.map((line) => {
+		const xs = line.stops.map((stop) => stop.x);
+		return {
+			name: line.name,
+			href: `${mapUrl}#${line.anchor}`,
+			count: parts(line.stops.length),
+			stops: line.stops,
+			span: [Math.min(...xs), Math.max(...xs)] as [number, number],
+			series: true,
+		};
+	}),
+	...(others.length > 0
+		? [{ name: t('series.other'), href: map.singles.length > 0 ? `${mapUrl}#series-singles` : null, count: t('series.posts').replace('{count}', String(others.length)), stops: others, span: null, series: false }]
+		: []),
+];
+// A label opens to the right of an early dot and to the left of a late one, so
+// it never reaches past the track (70vw wide at most, on a phone too).
+const tipSide = (x: number) => (x < 34 ? 'is-start' : x > 50 ? 'is-end' : '');
+---
+
+<div class="tl" data-lab-timeline role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : t('series.timeline.label')}>
+	<div class="tl-grid" aria-hidden="true">
+		{map.axis.ticks.map((tick) => <span class:list={['tl-tick', { 'is-labelled': tick.label }]} style={`left:${tick.x}%`} />)}
+	</div>
+	{/* Lab mode draws here, under the rows; hidden unless the reader turns it on. */}
+	<canvas class="tl-lab" data-lab-canvas aria-hidden="true" hidden></canvas>
+	<ol class="tl-rows">
+		{
+			rows.map((row) => (
+				<li class="tl-row">
+					<p class="tl-label">
+						{row.href ? <a href={row.href} title={row.name}>{row.name}</a> : <span>{row.name}</span>}
+						<span class="tl-count">{row.count}</span>
+					</p>
+					<div class="tl-track">
+						{row.span && <span class="tl-span" style={`left:${row.span[0]}%;width:${row.span[1] - row.span[0]}%`} aria-hidden="true" />}
+						<ul>
+							{row.stops.map((stop) => (
+								<li>
+									<a class:list={['tl-dot', tipSide(stop.x), { 'is-first': row.series && stop.index === 1 }]} href={stop.url} style={`left:${stop.x}%`} data-minutes={stop.minutes ?? undefined}>
+										<span class="tl-tip">
+											<span class="tl-tip-meta">
+												{row.series ? `${String(stop.index).padStart(2, '0')} · ` : stop.seriesName ? `${stop.seriesName} · ` : ''}
+												{formatPostDate(stop.date)}
+											</span>
+											<span class="tl-tip-title">{stop.title}</span>
+										</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				</li>
+			))
+		}
+	</ol>
+	<div class="tl-axis" aria-hidden="true">
+		{map.axis.ticks.filter((tick) => tick.label).map((tick) => <span style={`left:${tick.x}%`}>{tick.label}</span>)}
+	</div>
+	<p class="tl-legend">
+		<span><i class="tl-key tl-key--dot" aria-hidden="true"></i>{t('series.legend.post')}</span>
+		{map.lines.length > 0 && <span><i class="tl-key tl-key--first" aria-hidden="true"></i>{t('series.legend.first')}</span>}
+		{map.lines.length > 0 && <span><i class="tl-key tl-key--span" aria-hidden="true"></i>{t('series.legend.span')}</span>}
+		<span class="tl-legend-lab"><i class="tl-key tl-key--ridge" aria-hidden="true"></i>{t('lab.legend')}</span>
+		<span class="tl-lab-switch"><LabSwitch /></span>
+	</p>
+</div>
+
+<style>
+	.tl {
+		--tl-label: clamp(9rem, 17vw, 14.5rem);
+		--tl-gap: 1.25rem;
+		--tl-row: 2.5rem;
+		position: relative;
+	}
+
+	/* Month lines behind every row; the labelled months are a little darker. */
+	.tl-grid,
+	.tl-axis {
+		position: absolute;
+		left: calc(var(--tl-label) + var(--tl-gap) + 8px);
+		right: 8px;
+	}
+
+	.tl-grid {
+		top: 0;
+		bottom: 3.6rem;
+		pointer-events: none;
+	}
+
+	.tl-tick {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 1px;
+		background: color-mix(in srgb, var(--rule) 45%, transparent);
+	}
+
+	.tl-tick.is-labelled {
+		background: var(--rule);
+	}
+
+	.tl-rows {
+		position: relative;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tl-row {
+		display: grid;
+		grid-template-columns: var(--tl-label) minmax(0, 1fr);
+		column-gap: var(--tl-gap);
+		align-items: center;
+		min-height: var(--tl-row);
+	}
+
+	.tl-row + .tl-row {
+		border-top: 1px solid var(--rule);
+	}
+
+	.tl-label {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.6rem;
+		min-width: 0;
+		margin: 0;
+		background: var(--paper);
+	}
+
+	.tl-label :is(a, span):first-child {
+		min-width: 0;
+		overflow: hidden;
+		font: 700 0.875rem/1.35 var(--font-sans);
+		letter-spacing: -0.01em;
+		color: var(--ink);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tl-label a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	.tl-count {
+		flex: none;
+		font: 400 0.6875rem/1.4 var(--font-mono);
+		letter-spacing: 0.04em;
+		color: var(--secondary);
+	}
+
+	/* The dots are centred on their date, so the track is inset by half a dot. */
+	.tl-track {
+		position: relative;
+		height: var(--tl-row);
+		margin-inline: 8px;
+	}
+
+	.tl-track ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tl-span {
+		position: absolute;
+		top: 50%;
+		height: 1px;
+		background: var(--rule-strong);
+	}
+
+	/* A 16 x 40 target around an 11px dot. */
+	.tl-dot {
+		position: absolute;
+		top: 0;
+		width: 16px;
+		height: 100%;
+		margin-left: -8px;
+	}
+
+	.tl-dot::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 11px;
+		height: 11px;
+		border: 1.5px solid var(--ink);
+		border-radius: 50%;
+		background: var(--ink);
+		box-shadow: 0 0 0 2px var(--paper);
+		transform: translate(-50%, -50%);
+		transition: transform var(--dur-2) var(--ease-spring);
+	}
+
+	/* Where a series starts: the stop to read first. */
+	.tl-dot.is-first::before {
+		background: var(--paper);
+	}
+
+	.tl-dot:is(:hover, :focus-visible) {
+		z-index: 3;
+		outline: 0;
+	}
+
+	.tl-dot:is(:hover, :focus-visible)::before {
+		transform: translate(-50%, -50%) scale(1.45);
+	}
+
+	.tl-dot:focus-visible::before {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	/* The post behind a dot: shown on hover and on keyboard focus, and it is the
+	   link's own text for a screen reader. */
+	.tl-tip {
+		position: absolute;
+		bottom: calc(50% + 14px);
+		left: 50%;
+		display: block;
+		width: max-content;
+		max-width: min(19rem, 70vw);
+		padding: 0.5rem 0.7rem 0.55rem;
+		border: 1px solid var(--rule-strong);
+		background: var(--paper);
+		opacity: 0;
+		pointer-events: none;
+		transform: translate(-50%, 3px);
+		transition:
+			opacity var(--dur-2) var(--ease-standard),
+			transform var(--dur-2) var(--ease-standard);
+	}
+
+	.tl-dot.is-start .tl-tip {
+		left: 0;
+		transform: translate(0, 3px);
+	}
+
+	.tl-dot.is-end .tl-tip {
+		left: auto;
+		right: 0;
+		transform: translate(0, 3px);
+	}
+
+	.tl-dot:is(:hover, :focus-visible) .tl-tip {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+
+	.tl-dot:is(.is-start, .is-end):is(:hover, :focus-visible) .tl-tip {
+		transform: none;
+	}
+
+	.tl-tip-meta {
+		display: block;
+		font: 400 0.6875rem/1.5 var(--font-mono);
+		letter-spacing: 0.04em;
+		color: var(--secondary);
+	}
+
+	.tl-tip-title {
+		display: block;
+		font: 700 0.8125rem/1.4 var(--font-sans);
+		color: var(--ink);
+	}
+
+	.tl-axis {
+		position: relative;
+		left: auto;
+		right: auto;
+		height: 1.5rem;
+		margin: 0 8px 0 calc(var(--tl-label) + var(--tl-gap) + 8px);
+		border-top: 1px solid var(--rule-strong);
+	}
+
+	.tl-axis span {
+		position: absolute;
+		top: 0.4rem;
+		padding-left: 0.3rem;
+		font: 400 0.6875rem/1.4 var(--font-mono);
+		letter-spacing: 0.02em;
+		color: var(--secondary);
+		white-space: nowrap;
+	}
+
+	.tl-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.25rem;
+		margin: 0.6rem 0 0;
+		padding-left: calc(var(--tl-label) + var(--tl-gap) + 8px);
+		font: 400 0.6875rem/1.6 var(--font-mono);
+		letter-spacing: 0.02em;
+		color: var(--secondary);
+	}
+
+	.tl-legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.tl-key {
+		display: inline-block;
+		flex: none;
+	}
+
+	.tl-key--dot,
+	.tl-key--first {
+		width: 9px;
+		height: 9px;
+		border: 1.5px solid var(--ink);
+		border-radius: 50%;
+		background: var(--ink);
+	}
+
+	.tl-key--first {
+		background: var(--paper);
+	}
+
+	.tl-key--span {
+		width: 18px;
+		height: 1px;
+		background: var(--rule-strong);
+	}
+
+	/* Narrow: the name sits above its track, and the axis uses the full width. */
+	/* Lab mode (docs/features/lab-mode.md): a canvas under the rows. It takes no
+	   pointer events, so every dot stays a link. */
+	.tl-lab {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	.tl-lab[hidden] {
+		display: none;
+	}
+
+	.tl-legend .tl-legend-lab {
+		display: none;
+	}
+
+	.tl.is-lab .tl-legend .tl-legend-lab {
+		display: inline-flex;
+	}
+
+	.tl-key--ridge {
+		width: 1.1rem;
+		height: 0.55rem;
+		border: 0;
+		border-radius: 0;
+		background:
+			radial-gradient(circle, var(--ink) 0.5px, transparent 0.9px) 0 0 / 3px 3px,
+			linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 1px no-repeat;
+		opacity: 0.7;
+	}
+
+	.tl-lab-switch {
+		margin-left: auto;
+	}
+
+	@media (max-width: 640px) {
+		.tl {
+			--tl-label: 0px;
+			--tl-gap: 0px;
+			--tl-row: 2.25rem;
+		}
+
+		.tl-grid {
+			display: none;
+		}
+
+		.tl-row {
+			grid-template-columns: minmax(0, 1fr);
+			padding-top: 0.55rem;
+		}
+
+		.tl-label {
+			justify-content: flex-start;
+		}
+
+		.tl-axis span:nth-child(even) {
+			display: none;
+		}
+
+		/* A phone track is a third as long: smaller dots keep neighbours apart. */
+		.tl-dot::before {
+			width: 8px;
+			height: 8px;
+			box-shadow: 0 0 0 1.5px var(--paper);
+		}
+	}
+</style>

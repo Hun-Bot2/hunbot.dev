@@ -10,7 +10,8 @@ import type { UILanguage } from '../i18n/ui';
 const DELAY_MS = 300;
 
 if (window.matchMedia('(hover: hover)').matches) {
-	const lang = ((document.documentElement.lang || 'ko') as UILanguage);
+	const documentLanguage = document.documentElement.lang;
+	const lang = (documentLanguage === 'ja' ? 'jp' : documentLanguage || 'ko') as UILanguage;
 	let payload: Promise<LinkPreviewPayload | null> | null = null;
 	let card: HTMLElement | null = null;
 	let current: HTMLAnchorElement | null = null;

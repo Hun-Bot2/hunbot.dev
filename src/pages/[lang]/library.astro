@@ -5,13 +5,16 @@
 // picks render together (src/utils/library.ts's getLibraryItems) —
 // /{lang}/library/useful-feeds/ redirects here. Explainers, signals and weekly
 // notes are the Reading section's (/{lang}/reading/). The tabs filter the grid
-// through public/scripts/blog-filters.js (facet `area`).
+// through public/scripts/blog-filters.js (facet `area`). The page label carries
+// one line saying what the Library is and what a card opens (owner request,
+// 2026-12-13); from 1180px the grid has four columns, which keeps a card near
+// the 310px it had in the 980px frame (docs/decisions/design-language-d.md).
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
-import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import AreaTabs from '../../components/library/AreaTabs.astro';
 import ResourceCard from '../../components/library/ResourceCard.astro';
-import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../i18n/ui';
 import { getAreaTabs } from '../../utils/library-area-tabs';
 import { getLibraryViewData } from '../../utils/library-views';
 import '../../styles/lists.css';
@@ -34,7 +37,7 @@ const tabs = getAreaTabs(items, lang);
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} lang={lang} />
 		<meta data-pagefind-meta="title[content]" content={t('library.title')} />
@@ -44,10 +47,10 @@ const tabs = getAreaTabs(items, lang);
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="atelier-page" data-pagefind-body>
 			<section class="subpage-intro subpage-intro--flush">
 				<h1 class="eyebrow">{t('library.title')}</h1>
+				<p class="library-intro">{t('library.intro')}</p>
 			</section>
 
 			{items.length === 0 ? (
@@ -67,6 +70,7 @@ const tabs = getAreaTabs(items, lang);
 			)}
 		</main>
 		<script type="module" src="/scripts/blog-filters.js"></script>
+		<SiteFooter />
 	</body>
 </html>
 
@@ -94,6 +98,20 @@ const tabs = getAreaTabs(items, lang);
 		.library-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
+	}
+
+	@media (min-width: 1180px) {
+		.library-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.library-intro {
+		max-width: 44rem;
+		margin: 0;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+		color: var(--secondary);
 	}
 
 	.library-empty {

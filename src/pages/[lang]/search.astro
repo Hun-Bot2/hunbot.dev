@@ -1,9 +1,9 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
-import FloatingLanguagePicker from '../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import '../../styles/lists.css';
-import { useTranslations, type UILanguage } from '../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../i18n/ui';
 
 export function getStaticPaths() {
 	return [
@@ -33,14 +33,13 @@ const pagefindTranslations = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} lang={lang} />
 		<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker />
 		<main id="main-content" class="search-shell atelier-page" data-pagefind-ignore>
 			<section class="subpage-intro">
 				<h1 class="eyebrow">{title}</h1>
@@ -71,6 +70,13 @@ const pagefindTranslations = {
 				</form>
 				<div id="search" aria-label={title}></div>
 				<p class="search-empty">{emptyText}</p>
+				{/* Search needs a word to start from; a first visit does not have one yet. */}
+				<p class="search-browse">
+					{t('search.browse')}
+					<a href={`/${lang}/explore/`}>{t('series.map.title')}</a>
+					<a href={`/${lang}/blog/`}>{t('nav.blog')}</a>
+					<a href={`/${lang}/library/`}>{t('nav.library')}</a>
+				</p>
 			</div>
 		</main>
 		<script src="/pagefind/pagefind-ui.js" defer></script>
@@ -142,6 +148,7 @@ const pagefindTranslations = {
 				}, { once: true });
 			});
 		</script>
+		<SiteFooter />
 	</body>
 </html>
 
@@ -229,7 +236,7 @@ const pagefindTranslations = {
 		border-radius: 0;
 		background: transparent;
 		color: var(--ink);
-		font: 400 1.5rem/1.2 var(--font-serif);
+		font: 700 1.5rem/1.2 var(--font-display);
 	}
 
 	.search-fallback input::placeholder {
@@ -257,6 +264,29 @@ const pagefindTranslations = {
 		color: var(--secondary);
 	}
 
+	.search-browse {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.1rem;
+		margin: 2rem 0 0;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--rule);
+		font-size: 0.8125rem;
+		line-height: 1.55;
+		color: var(--secondary);
+	}
+
+	.search-browse a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
+		text-decoration-color: var(--rule);
+	}
+
+	.search-browse a:hover {
+		text-decoration-color: currentColor;
+	}
+
 	.search-empty.hidden {
 		display: none;
 	}
@@ -282,7 +312,7 @@ const pagefindTranslations = {
 		border-radius: 0;
 		background: transparent;
 		color: var(--ink);
-		font: 400 1.5rem/1.2 var(--font-serif);
+		font: 700 1.5rem/1.2 var(--font-display);
 	}
 
 	.search-shell :global(.pagefind-ui .pagefind-ui__search-input::placeholder) {
@@ -337,7 +367,7 @@ const pagefindTranslations = {
 	}
 
 	.search-shell :global(.pagefind-ui .pagefind-ui__result-title) {
-		font: 400 1.1875rem/1.3 var(--font-serif);
+		font: 700 1.1875rem/1.3 var(--font-display);
 		letter-spacing: -0.01em;
 	}
 
@@ -385,7 +415,7 @@ const pagefindTranslations = {
 		height: 2.5rem;
 		padding: 0 1.1rem;
 		border: 1px solid var(--rule-strong);
-		border-radius: 999px;
+		border-radius: 0;
 		background: transparent;
 		font: 400 0.6875rem/1 var(--font-mono);
 		letter-spacing: 0.09em;

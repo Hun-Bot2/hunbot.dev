@@ -9,9 +9,12 @@
 | `Compare` | `labelA`, `labelB`, 슬롯 `a`·`b`, 선택 `title` | 나란히 비교할 두 내용 |
 | `Example` | `label`, `tone="a"` 또는 `"b"` | 설명 사이에 분리할 비교 항목 |
 | `FolderTree` | `nodes={[{ name, children?, note? }]}`, 선택 `label` | 파일·폴더 구조 |
-| `WideFigure` | `caption`, `src`·`alt` 또는 자식 요소 | 본문보다 넓게 읽을 그림 |
+| `WideFigure` | `caption`, `src`·`alt` 또는 자식 요소. `src`와 함께 선택 `width`·`height`, `originalLabel` | 본문보다 넓게 읽을 그림. `originalLabel`을 지정하면 캡션에 원본 링크를 표시한다. |
 | `GeometricCover` | `motif`, 선택 `stage="parts"` | 본문에서 표지 모티프 변형 |
 | `Workflow` | `label`, `stages={[{ name, skills? }]}` | 순서가 있는 작업 흐름 |
+| `Slide` | `deck`(`src/data/decks.ts`의 id), `n`(1부터), 선택 `alt`. 자식은 그 슬라이드에서 할 말 | 발표 슬라이드 한 장과 설명. 넓은 화면에서는 나란히, 좁은 화면에서는 슬라이드 아래에 놓인다. 자식이 없으면 슬라이드만 넓게 보인다. |
+| `Prerequisites` | 선택 `title`. 자식은 링크 목록 | 읽기 전에 알아야 할 글과 자료. 본문 링크이므로 링크된 글·자료 페이지의 "이 페이지를 언급한 글"에 이 글이 나타난다. |
+| `Defense` | `q`. 자식은 답 | 스스로 답할 수 있어야 하는 질문. 답은 접혀 있다. |
 
 ```mdx
 <Compare labelA="모호한 요청" labelB="완료 조건이 있는 요청">
@@ -20,6 +23,28 @@
 </Compare>
 
 <WideFigure src="/images/architecture.webp" alt="세 단계 처리 구조" caption="처리 구조 개요" />
+```
+
+슬라이드 중심 리뷰는 `npm run review:new`로 시작한다. 순서와 명령은 [작성 절차](README.md#논문-리뷰-슬라이드-중심)에 있다.
+
+```mdx
+<Prerequisites title="선수 지식">
+
+- [어텐션 정리](/ko/blog/study/attention/) — 3절의 식을 따라가려면 필요하다
+
+</Prerequisites>
+
+<Slide deck="my-deck" n={3} alt="인코더와 디코더 구조">
+
+이 슬라이드에서 말할 내용.
+
+</Slide>
+
+<Defense q="왜 이 기준선과 비교했는가?">
+
+답.
+
+</Defense>
 ```
 
 ## 메타데이터

@@ -2,6 +2,7 @@ import { normalizeSeriesName } from './artifacts/series';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getBlogLanguageFromId, getBlogSlugFromId, getBlogUrlFromPost } from './blog-routing';
 import { selectPublishedPosts } from './blog-publishing.ts';
+import { buildSeriesMap, type SeriesMap } from './series-map.ts';
 import type { UILanguage } from '../i18n/ui';
 
 // The publishing rules live in ./blog-publishing.ts (no astro:content import)
@@ -10,7 +11,8 @@ export { excludeDuplicates, getFrontmatterIssues, isPublishable } from './blog-p
 
 export type BlogPost = CollectionEntry<'blog'>;
 
-const CATEGORY_ALIASES: Record<string, 'ai' | 'devlog' | 'review' | 'misc'> = {
+const CATEGORY_ALIASES: Record<string, 'ai' | 'devlog' | 'review' | 'log' | 'misc'> = {
+  'log': 'log',
   'ai engineering': 'ai',
   'ai-frontier': 'ai',
   'paper': 'ai',
@@ -200,4 +202,16 @@ export function estimateWordCount(content: string): number {
  */
 export function estimateReadTime(wordCount: number): number {
   return Math.max(1, Math.ceil(wordCount / 200));
+}
+
+/**
+ * The series map of one language: its series as reading paths on one time axis
+ * (src/utils/series-map.ts). Reading time is left out for Japanese, where the
+ * word count is not meaningful.
+ */
+export function getSeriesMap(posts: BlogPost[], lang: UILanguage): SeriesMap {
+  return buildSeriesMap(filterPostsByLanguage(posts, lang), {
+    minutes: lang === 'jp' ? undefined : (post) => estimateReadTime(estimateWordCount((post as BlogPost).body ?? '')),
+    bucket: normalizeCategory,
+  });
 }

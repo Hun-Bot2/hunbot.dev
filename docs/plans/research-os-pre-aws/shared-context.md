@@ -1,8 +1,6 @@
 # Shared Context
 
-Read this once. Every task packet assumes it. Do not re-derive these facts; do not re-read the full ADR set to confirm them.
-
-Keep this file short. If something is true of only one task, it belongs in that task packet.
+This is the shared context for the September 2026 pre-AWS task packets. For current rules and API boundaries, see [AGENTS.md](../../../AGENTS.md) and the [product boundary record](../../decisions/product-boundaries.md).
 
 ## 1. Two Systems, One Repository
 
@@ -30,7 +28,7 @@ When sources disagree, higher wins — and say so in your handoff rather than re
 1. **Code and CI.** What `src/content.config.ts` and `scripts/*.mjs` enforce is what is true today.
 2. **Decision records** in `docs/decisions/`. What was decided, even where unbuilt.
 3. **`CLAUDE.md`** — code map. Descriptive; can lag reality.
-4. **`AGENTS.md`** — rules. Note: §3 says "Test: Not currently defined". That is **stale** — see §6.
+4. **`AGENTS.md`** — repository rules and current verification commands.
 
 A conflict between 1 and 2 is a finding, not a bug to quietly fix. [`readiness-audit.md`](./readiness-audit.md) lists the known ones as C1, C2, C3.
 

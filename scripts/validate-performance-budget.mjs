@@ -72,7 +72,7 @@ const publicImagesDirFiles = imageFiles.filter((file) =>
 	file.path.startsWith(join('public', 'images') + sep),
 );
 const TOTAL_IMAGE_BYTES_CEILING = 19_200_000; // ~10% above the ~17.44MB actual total in public/images/ measured right after the WebP conversion.
-const SINGLE_IMAGE_BYTES_CAP = 600 * 1024; // 614,400 bytes. Comfortably above ordinary post images; well below the pre-existing >1MB outliers pending a separate owner decision (see CLAUDE.md history).
+const SINGLE_IMAGE_BYTES_CAP = 600 * 1024; // 614,400 bytes. Comfortably above ordinary post images; well below the pre-existing >1MB outliers pending a separate owner decision (see docs/architecture/design-tokens-and-images.md).
 
 const totalPublicImageBytes = sum(publicImagesDirFiles);
 assert.ok(

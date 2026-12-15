@@ -1,0 +1,256 @@
+---
+// Lab mode: the reader's switch for the optional WebGPU layer.
+//
+// Off by default, and nothing of it is downloaded while it is off: this
+// component ships a small script that remembers the choice and, only when the
+// switch is on and the browser has WebGPU, imports the piece for whatever
+// mount the page carries (today: `[data-lab-timeline]`, SeriesTimeline.astro).
+// Without JavaScript the switch stays hidden; without WebGPU it is shown
+// disabled with the reason. The page underneath is the same in every case.
+// docs/features/lab-mode.md
+import { getLangFromUrl, useTranslations } from '../../i18n/ui';
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<label class="lab-switch" data-lab-control hidden>
+	<input type="checkbox" role="switch" data-lab-switch />
+	<span class="lab-switch-track" aria-hidden="true"></span>
+	<span class="lab-switch-label">{t('lab.switch')}</span>
+	<span class="lab-switch-note" data-lab-note hidden>{t('lab.unsupported')}</span>
+</label>
+
+<script>
+	const KEY = 'hunbot.lab';
+	const controls = [...document.querySelectorAll<HTMLElement>('[data-lab-control]')];
+	const inputs = [...document.querySelectorAll<HTMLInputElement>('[data-lab-switch]')];
+	const supported = 'gpu' in navigator;
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const mounted = new Map<HTMLElement, () => void>();
+	let enabled = false;
+
+	const stored = () => {
+		try {
+			return localStorage.getItem(KEY) === 'on';
+		} catch {
+			return false;
+		}
+	};
+
+	const unsupported = () => {
+		for (const control of controls) {
+			control.classList.add('is-unsupported');
+			control.querySelector<HTMLElement>('[data-lab-note]')?.removeAttribute('hidden');
+		}
+		for (const input of inputs) {
+			input.checked = false;
+			input.disabled = true;
+		}
+	};
+
+	const ink = (): [number, number, number] => {
+		const probe = document.createElement('span');
+		probe.style.color = 'var(--ink)';
+		document.body.append(probe);
+		const parts = getComputedStyle(probe).color.match(/[\d.]+/g) ?? ['0', '0', '0'];
+		probe.remove();
+		return [Number(parts[0]) / 255, Number(parts[1]) / 255, Number(parts[2]) / 255];
+	};
+
+	// Row geometry is read from the rendered timeline, so the field follows the
+	// HTML at every width instead of repeating its layout rules.
+	const readRows = (root: HTMLElement, canvas: HTMLCanvasElement) => {
+		const origin = canvas.getBoundingClientRect();
+		return [...root.querySelectorAll<HTMLElement>('.tl-track')].map((track) => {
+			const box = track.getBoundingClientRect();
+			return {
+				x0: box.left - origin.left,
+				x1: box.right - origin.left,
+				y: box.top - origin.top + box.height / 2,
+				amp: Math.min(20, box.height * 0.46),
+				dots: [...track.querySelectorAll<HTMLElement>('.tl-dot')].map((dot) => ({
+					x: (parseFloat(dot.style.left) || 0) / 100,
+					// A long post weighs more than a short one, within a factor of three.
+					w: Math.min(3, Math.max(1, Number(dot.dataset.minutes || 0) / 5)),
+				})),
+			};
+		});
+	};
+
+	async function mountTimeline(root: HTMLElement) {
+		const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-lab-canvas]');
+		if (!canvas || mounted.has(root)) return;
+		mounted.set(root, () => {});
+		canvas.hidden = false;
+		// A separate chunk: fetched here, on demand, and never by a reader who leaves the switch off.
+		const { mountTimelineField } = await import('../../lab/timeline-field.js');
+		const field = await mountTimelineField(canvas, { rows: readRows(root, canvas), ink: ink(), still: reduced.matches });
+		root.classList.add('is-lab');
+
+		let onScreen = false;
+		const sync = () => field.play(onScreen && !document.hidden);
+		const visible = new IntersectionObserver(([entry]) => {
+			onScreen = entry.isIntersecting;
+			sync();
+		});
+		visible.observe(root);
+		const resized = new ResizeObserver(() => field.update({ rows: readRows(root, canvas) }));
+		resized.observe(root);
+		const themed = new MutationObserver(() => field.update({ ink: ink() }));
+		themed.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+		const move = (event: PointerEvent) => {
+			const box = canvas.getBoundingClientRect();
+			field.pointer(event.clientX - box.left, event.clientY - box.top);
+		};
+		const leave = () => field.pointer(-1e5, -1e5);
+		const motion = () => {
+			field.update({ still: reduced.matches });
+			sync();
+		};
+		root.addEventListener('pointermove', move);
+		root.addEventListener('pointerleave', leave);
+		document.addEventListener('visibilitychange', sync);
+		reduced.addEventListener('change', motion);
+
+		const teardown = () => {
+			visible.disconnect();
+			resized.disconnect();
+			themed.disconnect();
+			root.removeEventListener('pointermove', move);
+			root.removeEventListener('pointerleave', leave);
+			document.removeEventListener('visibilitychange', sync);
+			reduced.removeEventListener('change', motion);
+			field.destroy();
+			canvas.hidden = true;
+			root.classList.remove('is-lab');
+			mounted.delete(root);
+		};
+		mounted.set(root, teardown);
+		// A lost GPU device (driver reset, tab discarded) leaves the plain timeline.
+		field.lost.then(() => mounted.get(root) === teardown && teardown());
+		if (!enabled) teardown();
+	}
+
+	function apply(on: boolean) {
+		enabled = on;
+		for (const input of inputs) input.checked = on;
+		document.documentElement.dataset.lab = on ? 'on' : 'off';
+		if (!on) {
+			for (const teardown of [...mounted.values()]) teardown();
+			return;
+		}
+		for (const root of document.querySelectorAll<HTMLElement>('[data-lab-timeline]')) {
+			mountTimeline(root).catch(() => {
+				mounted.delete(root);
+				const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-lab-canvas]');
+				if (canvas) canvas.hidden = true;
+				unsupported();
+			});
+		}
+	}
+
+	for (const control of controls) control.hidden = false;
+	if (!supported) {
+		unsupported();
+	} else {
+		for (const input of inputs) {
+			input.addEventListener('change', () => {
+				try {
+					localStorage.setItem(KEY, input.checked ? 'on' : 'off');
+				} catch {
+					// Private mode: the choice lasts for this page only.
+				}
+				apply(input.checked);
+			});
+		}
+		// Another tab changed the choice.
+		window.addEventListener('storage', (event) => event.key === KEY && apply(stored()));
+		if (stored()) apply(true);
+	}
+</script>
+
+<style>
+	.lab-switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font: 400 0.6875rem/1.5 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--secondary);
+		cursor: pointer;
+	}
+
+	.lab-switch[hidden] {
+		display: none;
+	}
+
+	.lab-switch input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* A square switch, like every other control here: an outlined slot and an
+	   ink block that sits left (off) or right (on). */
+	.lab-switch-track {
+		position: relative;
+		flex: none;
+		width: 1.75rem;
+		height: 0.875rem;
+		border: 1px solid var(--rule-strong);
+		background: transparent;
+	}
+
+	.lab-switch-track::after {
+		content: '';
+		position: absolute;
+		top: 2px;
+		bottom: 2px;
+		left: 2px;
+		width: calc(50% - 3px);
+		background: var(--faint);
+		transition: transform var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
+	}
+
+	.lab-switch input:checked + .lab-switch-track {
+		border-color: var(--ink);
+	}
+
+	.lab-switch input:checked + .lab-switch-track::after {
+		background: var(--ink);
+		transform: translateX(calc(100% + 2px));
+	}
+
+	.lab-switch input:focus-visible + .lab-switch-track {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	.lab-switch:hover .lab-switch-label {
+		color: var(--ink);
+	}
+
+	.lab-switch.is-unsupported {
+		cursor: default;
+	}
+
+	.lab-switch.is-unsupported .lab-switch-track {
+		opacity: 0.4;
+	}
+
+	.lab-switch-note {
+		text-transform: none;
+		letter-spacing: 0;
+		color: var(--faint);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lab-switch-track::after {
+			transition: none;
+		}
+	}
+</style>

@@ -133,6 +133,8 @@ None. Tokens are CSS custom properties resolved by the browser. The theme toggle
 
 # Part 2 — Image Pipeline
 
+> **Pending (2026-11-24):** [`authoring-editor-and-media.md`](../decisions/authoring-editor-and-media.md) proposes a third answer to Stage B below — pre-built variants in object storage, resolved through a git-tracked Media Manifest — instead of extending `responsive-public-images.ts` or adopting `astro:assets`. Proposal only; the measurements and completed stages here remain valid history.
+
 ## Measured, not estimated
 
 All 67 PNGs in `public/images` converted with the already-installed `sharp`, capped at 1600px wide, nothing written to the repo:

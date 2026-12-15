@@ -2,6 +2,7 @@
 import Content from './editorial-demo.mdx';
 import GeometricCover from '../components/editorial/GeometricCover.astro';
 import ReadingSidebar from '../components/editorial/ReadingSidebar.astro';
+import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/prose.css';
@@ -16,12 +17,12 @@ const links = [{
 <html lang="ko">
 <head>
  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" />
+ <ThemeInit />
  <meta name="robots" content="noindex, nofollow" />
  <title>Astra · 글 디자인 시안</title>
- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" />
 </head>
 <body>
-<main class="editorial-surface demo-page">
+<main class="editorial-surface editorial-grid demo-page">
  <header class="article-header">
   <p class="demo-nav"><a href="/__drafts/">← 작성 중인 글</a> · 글 디자인 시안</p>
   <h1 class="article-title">필요한 만큼의 지침,<br />펼쳐지는 생각</h1>
@@ -29,10 +30,8 @@ const links = [{
   <a class="original-link" href="/__drafts/ko/study/astra/">작성 중인 Astra 원문 보기 →</a>
  </header>
  <figure class="editorial-cover"><GeometricCover motif="disclosure" /></figure>
- <div class="editorial-grid">
-  <div class="article-main"><article class="prose"><Content /></article></div>
-  <ReadingSidebar relatedPosts={['devlog/status_arc/statusarc_develop_01']} references={links} />
- </div>
+ <div class="article-main"><article class="prose"><Content /></article></div>
+ <ReadingSidebar relatedPosts={['devlog/status_arc/statusarc_develop_01']} references={links} />
 </main>
 </body>
 </html>

@@ -1,9 +1,9 @@
 ---
 import BaseHead from '../../../components/BaseHead.astro';
 import Header from '../../../components/Header.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import '../../../styles/lists.css';
-import FloatingLanguagePicker from '../../../components/FloatingLanguagePicker.astro';
-import { useTranslations, type UILanguage } from '../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
 import { getAllPosts, getCategoryCounts, filterPostsByLanguage } from '../../../utils/blog';
 
 export function getStaticPaths() {
@@ -21,17 +21,16 @@ const categoryMap = getCategoryCounts(posts);
 
 const categories = Array.from(categoryMap.entries())
     .map(([key, count]) => ({ key, count }))
-    .sort((a, b) => a.key.localeCompare(b.key, lang === 'jp' ? 'ja' : lang === 'ko' ? 'ko' : 'en'));
+    .sort((a, b) => a.key.localeCompare(b.key, getDocumentLanguage(currentLang)));
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(currentLang)}>
     <head>
         <BaseHead title={t('blog.categories-title')} description={t('blog.categories-description')} />
     </head>
     <body>
         <Header />
-        <FloatingLanguagePicker />
 
         <main id="main-content" class="atelier-page">
             <section class="subpage-intro">
@@ -55,6 +54,7 @@ const categories = Array.from(categoryMap.entries())
                 )}
             </div>
         </main>
+    	<SiteFooter />
     </body>
 </html>
 
@@ -78,7 +78,7 @@ const categories = Array.from(categoryMap.entries())
     .category-name {
         min-width: 0;
         overflow-wrap: anywhere;
-        font: 400 1.25rem/1.25 var(--font-serif);
+        font: 700 1.25rem/1.25 var(--font-display);
         letter-spacing: -0.01em;
         transition: color 160ms ease;
     }

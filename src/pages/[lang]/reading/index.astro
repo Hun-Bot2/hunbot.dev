@@ -8,10 +8,10 @@
 // list under that language's chrome, noindex, canonical to ko.
 import BaseHead from '../../../components/BaseHead.astro';
 import Header from '../../../components/Header.astro';
-import FloatingLanguagePicker from '../../../components/FloatingLanguagePicker.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import SectionTabs from '../../../components/SectionTabs.astro';
 import ExplainerRow from '../../../components/library/ExplainerRow.astro';
-import { useTranslations, type UILanguage } from '../../../i18n/ui';
+import { getDocumentLanguage, useTranslations, type UILanguage } from '../../../i18n/ui';
 import { getExplainersIndexUrl } from '../../../utils/explainers';
 import { getLibraryItems } from '../../../utils/library';
 import { getReadingViewData } from '../../../utils/reading-views';
@@ -35,7 +35,7 @@ const indexable = isCanonical && view.explainers.length > 0;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={getDocumentLanguage(lang)}>
 	<head>
 		<BaseHead title={title} description={description} canonicalURL={canonicalURL.href} lang={lang} availableLangs={['ko']} />
 		{!indexable && <meta name="robots" content="noindex, follow" />}
@@ -46,7 +46,6 @@ const indexable = isCanonical && view.explainers.length > 0;
 	</head>
 	<body>
 		<Header />
-		<FloatingLanguagePicker belowTabs={view.tabs.length > 0} />
 		<main id="main-content" class="atelier-page" data-pagefind-body={indexable ? true : undefined}>
 			<section class="subpage-intro subpage-intro--flush">
 				<h1 class="eyebrow">{t('reading.title')}</h1>
@@ -67,6 +66,7 @@ const indexable = isCanonical && view.explainers.length > 0;
 				)
 			}
 		</main>
+		<SiteFooter />
 	</body>
 </html>
 

@@ -1,6 +1,6 @@
 # Blog UI/UX Audit And Improvement Plan
 
-Audited: 2026-09-10. Scope: `/{lang}/blog/`, its taxonomy pages, and the homepage listing surfaces.
+Historical audit from 2026-09-10, covering `/{lang}/blog/`, its taxonomy pages, and the homepage. See the [writing workflow](../content/writing/README.md) for current publication checks.
 
 ## How This Audit Was Done
 

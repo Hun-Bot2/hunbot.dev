@@ -123,12 +123,12 @@ const initialResults = resultsTemplate.replace('{count}', String(totalCount));
 </div>
 
 <style>
-	/* Floating, draggable control on the left edge (src/utils/floating.ts); the
-	   page column no longer reserves any space for it. */
+	/* Floating, draggable control (src/utils/floating.ts). It rests at the right
+	   end of the page label row, on the frame's edge, clear of the label. */
 	.blog-filter-float {
 		position: fixed;
-		top: calc(var(--header-height) + 12px);
-		left: var(--float-inset);
+		top: calc(var(--header-height) + 14px);
+		right: var(--float-inset);
 		z-index: 90;
 		display: flex;
 		align-items: center;
@@ -140,11 +140,10 @@ const initialResults = resultsTemplate.replace('{count}', String(totalCount));
 		align-items: center;
 		gap: 0.4rem;
 		min-height: 36px;
-		/* Accent outline + label so it stands out from the paper background. */
+		/* Ink outline: the accent is kept for "you are here". */
 		background: var(--paper);
-		border-color: var(--accent);
-		color: var(--accent);
-		box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+		border-color: var(--ink);
+		color: var(--ink);
 		cursor: pointer;
 		user-select: none;
 		-webkit-user-select: none;
@@ -191,7 +190,7 @@ const initialResults = resultsTemplate.replace('{count}', String(totalCount));
 		height: 36px;
 		padding: 0;
 		border: 1px solid var(--rule-strong);
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--paper);
 		color: var(--secondary);
 		box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
@@ -337,7 +336,7 @@ const initialResults = resultsTemplate.replace('{count}', String(totalCount));
 		min-height: 2rem;
 		padding: 0.25rem 0.75rem;
 		border: 1px solid var(--accent);
-		border-radius: 999px;
+		border-radius: 0;
 		background: transparent;
 		color: var(--accent);
 		cursor: pointer;

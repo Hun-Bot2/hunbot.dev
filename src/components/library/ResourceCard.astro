@@ -1,7 +1,8 @@
 ---
 // One Library item as a card in the grid (docs/decisions/site-structure.md,
 // Revision 2026-10-23c): at the top the item's own preview image (2:1 frame)
-// when it has one, otherwise a monogram tile in the item's area tint; a "노트"
+// when it has one, otherwise its monogram in the same 2:1 frame on the item's
+// area tint, so every card has one shape; a "노트"
 // badge when the owner wrote a note (over the image's top-right corner when
 // there is one); the title, the delivered summary, and the kind and topic as soft
 // chips at the bottom. The whole card is one internal link to the item's page
@@ -41,7 +42,7 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 						<img
 							src={picture.src}
 							srcset={responsive?.webpSrcSet}
-							sizes={responsive?.webpSrcSet ? '(min-width: 820px) 300px, (min-width: 560px) 45vw, 100vw' : undefined}
+							sizes={responsive?.webpSrcSet ? '(min-width: 1180px) 300px, (min-width: 820px) 31vw, (min-width: 560px) 45vw, 100vw' : undefined}
 							width={picture.width}
 							height={picture.height}
 							alt=""
@@ -50,7 +51,7 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 						/>
 					</span>
 				) : (
-					<span class="resource-mark" aria-hidden="true">{getMonogram(item.title)}</span>
+					<span class="resource-mark" aria-hidden="true"><span>{getMonogram(item.title)}</span></span>
 				)
 			}
 			{item.note && <span class="resource-note">{t('item.note-marker')}</span>}
@@ -78,9 +79,9 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 		flex-direction: column;
 		flex: 1 1 auto;
 		min-width: 0;
-		padding: 1.5rem;
+		padding: 1.1rem;
 		border: 1px solid var(--rule);
-		border-radius: 6px;
+		border-radius: 0;
 		background: var(--paper-light);
 		color: var(--ink);
 		text-decoration: none;
@@ -95,22 +96,38 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: 0.75rem;
-		margin-bottom: 1.1rem;
+		margin-bottom: 0.9rem;
+	}
+
+	/* Without a picture: the monogram in the same 2:1 frame, on the area's tint,
+	   so a row of cards keeps one top edge and one title line. */
+	.resource-card:not(.has-image) .resource-card-top {
+		position: relative;
 	}
 
 	.resource-mark {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 56px;
-		height: 56px;
-		border: 1px solid var(--tint);
-		border-radius: 10px;
-		background: color-mix(in srgb, var(--tint) 20%, var(--paper-light));
+		flex: 1 1 auto;
+		aspect-ratio: 2 / 1;
+		overflow: hidden;
+		border: 1px solid color-mix(in srgb, var(--tint) 55%, var(--rule));
+		border-radius: 0;
+		background: color-mix(in srgb, var(--tint) 14%, var(--paper-light));
 		color: var(--ink);
-		font: 500 1.75rem/1 var(--font-serif);
-		letter-spacing: -0.01em;
+		font: 700 clamp(2rem, 1.4rem + 2vw, 2.75rem) / 1 var(--font-display);
+		letter-spacing: -0.02em;
+	}
+
+	.resource-mark > span {
 		transition: transform var(--dur-3) var(--ease-spring);
+	}
+
+	.resource-card:not(.has-image) .resource-note {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
 	}
 
 	/* The item's own preview image: a 2:1 frame, full card width. */
@@ -120,7 +137,7 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 		overflow: hidden;
 		aspect-ratio: 2 / 1;
 		border: 1px solid var(--rule);
-		border-radius: 6px;
+		border-radius: 0;
 		background: var(--paper-deep);
 	}
 
@@ -147,7 +164,7 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 
 	.resource-note {
 		padding: 0.15rem 0.5rem;
-		border-radius: 999px;
+		border-radius: 0;
 		background: color-mix(in srgb, var(--accent) 12%, var(--paper-light));
 		font: 400 0.6875rem/1.5 var(--font-mono);
 		letter-spacing: 0.06em;
@@ -155,8 +172,8 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 	}
 
 	.resource-title {
-		font: 600 1.375rem/1.3 var(--font-sans);
-		letter-spacing: -0.01em;
+		font: 700 1.1875rem/1.3 var(--font-sans);
+		letter-spacing: -0.015em;
 		overflow-wrap: anywhere;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -166,8 +183,8 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 	}
 
 	.resource-summary {
-		margin-top: 0.6rem;
-		font: 400 0.95rem/1.6 var(--font-sans);
+		margin-top: 0.45rem;
+		font: 400 0.875rem/1.6 var(--font-sans);
 		color: var(--secondary);
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -187,14 +204,14 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 		flex-wrap: wrap;
 		gap: 0.4rem;
 		margin-top: auto;
-		padding-top: 1.1rem;
+		padding-top: 0.9rem;
 	}
 
 	.resource-chip {
 		padding: 0.15rem 0.5rem;
-		border-radius: 4px;
+		border-radius: 0;
 		background: var(--paper-deep);
-		font: 400 0.75rem/1.5 var(--font-mono);
+		font: 400 0.6875rem/1.5 var(--font-mono);
 		letter-spacing: 0.02em;
 		color: var(--secondary);
 	}
@@ -206,7 +223,7 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 			box-shadow: var(--lift-shadow);
 		}
 
-		.resource-card:hover .resource-mark {
+		.resource-card:hover .resource-mark > span {
 			transform: scale(1.04);
 		}
 
@@ -221,7 +238,7 @@ const chips = [getLibraryKindLabel(item.kind, lang), getLibraryTopicLabel(item.t
 		box-shadow: var(--lift-shadow);
 	}
 
-	.resource-card:focus-visible .resource-mark {
+	.resource-card:focus-visible .resource-mark > span {
 		transform: scale(1.04);
 	}
 

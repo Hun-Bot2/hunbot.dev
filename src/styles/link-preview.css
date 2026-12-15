@@ -43,7 +43,7 @@
 .link-preview-title,
 .link-card-title {
 	margin: 0;
-	font: 400 1.0625rem/1.4 var(--font-serif);
+	font: 700 1.0625rem/1.4 var(--font-display);
 	color: var(--ink);
 	overflow-wrap: anywhere;
 }

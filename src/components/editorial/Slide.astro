@@ -1,0 +1,54 @@
+---
+// One slide of a deck with the words that go beside it: the unit of a
+// slide-led review (docs/decisions/engineering-journal.md, Phase 2). The
+// slide is a plain image from src/data/decks.ts, so it needs no viewer, no
+// script and no third-party frame. Wide column: slide and words side by
+// side. Narrow column: the words follow the slide.
+import { getDeckById } from '../../data/decks.ts';
+
+interface Props {
+	deck: string;
+	n: number;
+	/** What the slide shows, for readers who cannot see it. */
+	alt?: string;
+}
+
+const { deck: deckId, n, alt } = Astro.props;
+const deck = getDeckById(deckId);
+if (!deck) throw new Error(`Slide: no deck "${deckId}" in src/data/decks.ts.`);
+const total = deck.slides.length;
+const src = deck.slides[n - 1];
+if (!Number.isInteger(n) || !src) {
+	throw new Error(`Slide: deck "${deckId}" has ${total} slide image(s); n=${n} is out of range. Run npm run deck:slides -- ${deckId} if the images are missing.`);
+}
+const [ratioWidth, ratioHeight] = deck.aspectRatio.split(':').map(Number);
+const width = 1600;
+const height = Math.round((width * ratioHeight) / ratioWidth);
+const hasWords = Astro.slots.has('default');
+---
+<figure class="slide-note">
+	<div class="slide-note__grid">
+		<div class="slide-note__frame">
+			<a href={src} class="slide-note__link">
+				<img src={src} alt={alt ?? `${deck.title} ${n}/${total}`} width={width} height={height} loading="lazy" decoding="async" />
+			</a>
+			<p class="slide-note__count" aria-hidden="true">{n} / {total}</p>
+		</div>
+		{hasWords && <figcaption class="slide-note__words"><slot /></figcaption>}
+	</div>
+</figure>
+<style>
+/* The figure is the container; the grid inside it answers to the figure's width. */
+.slide-note { container-type:inline-size; margin-block:2.5rem; }
+.slide-note__link { display:block; border:1px solid var(--rule); background:var(--paper-deep); }
+.slide-note__link:hover, .slide-note__link:focus-visible { border-color:var(--ink); }
+.slide-note img { display:block; width:100%; height:auto; margin:0; border:0; }
+.slide-note__count { margin:.4rem 0 0; color:var(--secondary); font:400 .6875rem/1.4 var(--font-mono); letter-spacing:.06em; }
+.slide-note__words { margin:1.25rem 0 0; max-width:var(--measure); color:var(--ink); font:inherit; letter-spacing:0; text-align:start; }
+.slide-note__words > :global(:first-child) { margin-top:0; }
+.slide-note__words > :global(:last-child) { margin-bottom:0; }
+@container (min-width: 58rem) {
+	.slide-note__grid:has(.slide-note__words) { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 3fr); column-gap:2rem; align-items:start; }
+	.slide-note__words { margin-top:0; }
+}
+</style>
