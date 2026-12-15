@@ -28,7 +28,7 @@ npm run review:new -- ko <slug> --deck <deck-id>
 `review:new`는 `src/content/blog/<lang>/paper-review/<slug>.mdx`를 초안으로 만든다. 절의 순서는 선수 지식, 문제, 수학적 기초, 방법, 증거, 한계, 방어 질문이다. `--deck`을 주면 모든 슬라이드가 순서대로 들어가고, PDF에 글자가 있으면 그 글자가 `alt`가 된다. 슬라이드를 맞는 절 아래로 옮기고 태그 사이에 설명을 쓴다. `--deck` 없이도 쓸 수 있다.
 
 - 선수 지식은 `Prerequisites` 안의 링크 목록이다. 블로그 글, 읽을거리, 라이브러리 자료 페이지(`/ko/library/item/<id>/`)를 가리키면 그 페이지에 이 리뷰가 표시된다.
-- 다루는 논문 카드가 있으면 `papers: [<id>]`에 적는다.
+- 다루는 논문은 `papers: [<id>]`에 적는다. 카드가 없으면 research-os에서 `npm run paper:publish -- <DOI·arXiv id> --id <id>`로 만든다. 공부 기록도 함께 남고, 논문 페이지의 카드가 이 리뷰로 이어진다.
 - Figma Slides에서는 PDF로 내보낸 뒤 같은 절차를 따른다. 이미지를 직접 내보냈다면 `slides/001.jpg`처럼 번호를 붙여 두고 2번부터 진행한다.
 - 슬라이드 이미지는 그대로 공개된다. 커밋 전에 한 번 훑어본다. 다른 논문의 그림은 라이선스가 허용할 때만 싣고 출처를 적는다.
 
