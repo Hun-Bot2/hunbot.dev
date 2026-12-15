@@ -10,10 +10,13 @@
 | 짧은 작업 기록 | `npm run log:new -- "제목"` | `ko/log/<연도>/<월-일>.md` 초안 (해본 것 · 막힌 것 · 정한 것) |
 | 논문 리뷰 시작 | `npm run review:new -- ko <slug> --deck <deck-id>` | `ko/paper-review/<slug>.mdx` 초안. 절 순서와 슬라이드가 들어 있다. `--deck`은 생략할 수 있다 |
 | 발표 PDF를 슬라이드 이미지로 | `npm run deck:slides -- <deck-id>` | PDF 옆 `slides/001.jpg…`. 출력된 세 필드를 `src/data/decks.ts`에 넣는다. `pdftoppm`(poppler) 필요 |
+| 공개할 슬라이드만 골라 미리보기 | `npm run deck:preview -- <pdf> <page-map.json> [이전 manifest]` | 고른 쪽만 임시 폴더에 렌더링하고 manifest를 만든다. 저장소에는 쓰지 않는다 |
+| 논문·출처 링크 정리 | `npm run dev` 후 `/__drafts/sources/` | DOI·URL과 관련 글을 넣으면 글 앞에 붙일 MDX를 만든다 |
 | 라이브러리 자료에 내 메모 | `npm run note:new -- <item-id>` | 그 자료의 메모 초안 |
 | 미리보기 | `npm run dev` 후 `/__drafts/` | 초안 목록과 글별 미리보기 |
 | 고친 기록 갱신 | `npm run revisions:update` | `src/data/post-revisions.json`. 발행한 글을 고쳐 커밋한 뒤 실행하고 함께 커밋한다 |
 | 표지·시리즈 점검 | `npm run post:audit` | 표지와 시리즈 이름·순서 차이 |
+| 주간 운영 보고 미리보기 | `npm run report:preview` | 합성 데이터로 메일 제목과 본문을 터미널에 표시 ([보고 설계](plans/2026-12-05-blog-reporting-agent.md)) |
 
 절차: [글 작성](content/writing/README.md) · 태그와 필드: [작성 참조](content/writing/components.md) · 발표 자료: [PresentationEmbed](features/presentation-embed.md)
 

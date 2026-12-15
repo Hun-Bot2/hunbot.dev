@@ -74,7 +74,7 @@ A slide-led review is a blog entry, so it gets everything Phase 1 added (stage, 
 - **`Prerequisites`** is a list of ordinary links the author writes. Because they are real links, the linked post, explainer or Library item shows the review under "이 페이지를 언급한 글" through the existing backlinks, with the author's reason as the excerpt. That is the Research OS connection in this phase: a Library item now shows which of the owner's reviews depend on it. No new relation type was added to the public contract.
 - **`Defense`** is a question with its answer folded shut (native `details`).
 - **`npm run review:new -- <lang> <slug> [--deck <deck-id>]`** starts a draft with the fixed order (선수 지식, 문제, 수학적 기초, 방법, 증거, 한계, 방어 질문) and, with a deck, every slide in order with its own text as `alt`.
-- **Proof.** The 30-page `paper-project` deck (the owner's own paper presentation, until now only an "Open PDF" link) is rendered to slide images and scaffolded as the draft `ko/paper-review/gpt-mcq-generator`. The words beside each slide are the owner's to write; the draft is not published.
+- **Proof.** The 30-page `paper-project` deck (the owner's own paper presentation, until now only an "Open PDF" link) was rendered and scaffolded locally to check the commands and the layout at desktop, phone and dark widths. The draft and its slide images are kept out of the repository until the owner writes the review.
 
 Not done, on purpose: an interactive figure component (none is needed until a review has a parameter worth moving), and prerequisite edges on the Explore map (worth adding once several real reviews exist).
 

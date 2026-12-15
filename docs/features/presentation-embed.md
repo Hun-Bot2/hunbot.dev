@@ -36,6 +36,8 @@ PDF is the recommended fallback for most decks because it is static, easy to ins
 
 ## Preview A PDF Import Locally
 
+Two commands read a deck PDF. `deck:preview` (below) renders only the pages you select into a temporary folder with a manifest, for reviewing pages, notes and sources before anything is published. `deck:slides` (above) renders every page into the deck's public `slides/` folder, ready for `DeckMeta.slides` and the `Slide` tag. Preview first when only some pages should be public.
+
 Use Node 24 and the local Poppler commands `pdfinfo` and `pdftoppm`. Select the pages to review in a JSON file. Give each page a stable ID based on its content and use the current PDF's one-based page number.
 
 ```json
