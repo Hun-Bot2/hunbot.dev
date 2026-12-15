@@ -46,6 +46,9 @@
 | 공개 자료를 블로그로 내보내기 | `npm run resources:export` (`-- --dry-run`으로 미리 확인) |
 | 오래된 받은 편지함 비우기 | `npm run resources:expire` |
 | 읽은 논문 기록 | `npm run study -- <itemId>` (아직 블로그 논문 카드로 이어지지 않는다. 로드맵 3단계) |
+| 영상 왕복 시험용 합성 클립 만들기 | `npm run edit:clips` |
+| 영상 초안 타임라인 만들기 (Final Cut Pro용 FCPXML) | `npm run edit:draft -- --out draft.fcpxml [--title "…"] <클립…>` (자세히: research-os `OWNER-GUIDE.md` §3.10) |
+| Final Cut Pro에서 고친 부분 기록 | `npm run edit:diff -- <초안.fcpxml> <내보낸.fcpxml(d)> [--note "왜 고쳤는지"]` (기록은 커밋되지 않는 `data/edit-roundtrip/`) |
 | 저장소 점검 | `npm run check` |
 
 매일 수집(`Collect`)은 GitHub Actions에서 돈다. 자료 자동 발굴(`Resources discover`)은 꺼 둔 상태다. 배경: [research-os-small](decisions/research-os-small.md), [engineering-journal](decisions/engineering-journal.md).

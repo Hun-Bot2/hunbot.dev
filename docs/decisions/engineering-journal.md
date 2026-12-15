@@ -149,8 +149,8 @@ Reassessed on 2026-12-14 against the owner's four priorities: finish the journal
 
 | Phase | What | Where | State |
 | --- | --- | --- | --- |
-| 1 | Log entries, stage, revision history | Blog | Built 2026-12-14, uncommitted |
-| 2 | Slide-led reviews: slide images from a PDF, slide with words, prerequisites, defense questions, review scaffold | Blog | Built 2026-12-14, uncommitted. The first real review is the owner's to write |
+| 1 | Log entries, stage, revision history | Blog | Built 2026-12-14, in PR #32 |
+| 2 | Slide-led reviews: slide images from a PDF, slide with words, prerequisites, defense questions, review scaffold | Blog | Built 2026-12-14, in PR #32. The first real review is the owner's to write |
 | 3 | **The paper path through Research OS.** One command records a paper as studied and writes its public card to the blog, so 논문 fills from real reading and a review's `papers:` link resolves. Today the study log (`npm run study`) and the card projection exist in Research OS, but no command connects them to the blog and the study log has never been written to; the blog's only paper card is a sample. It must also work for a paper that was never collected, from its URL | Research OS, blog | Next |
 | 4 | **Translation as a working pipeline.** Provenance, review gate and stale detection on the blog; delivery on a branch instead of an absolute path; a record of every run; the owner's corrections saved | Translator, blog | Should be in place when daily publishing starts |
 | 5 | Capture from daily work: a note or study session in Research OS becomes a log draft; a weekly note assembled from the week's logs | Research OS, blog | |
@@ -159,6 +159,14 @@ Reassessed on 2026-12-14 against the owner's four priorities: finish the journal
 Not scheduled: a model of the owner's own, the opt-in translation demonstration in Lab mode (needs a CSP decision), the reading map, and the research proposals (suspended above). Each waits for the running system to show it is needed.
 
 Phase 3 comes before the translator because a review without its paper card leaves 논문 empty, and because it is small: the parts exist and only the connection is missing.
+
+### Relation to the Research OS publishing direction (2026-12-15)
+
+On 2026-12-15 the owner accepted a direction in Research OS (its decision records "audience and revenue" and "video pipeline", in that private repository): its work is judged first by readers reached, the short-form channels carry methods the owner has tried, and the blog keeps the deeper material that backs them up. For this roadmap that means:
+
+- **Design work stops with PR #32.** Direction D, Lab mode and the series views are finished as they are; no further redesign is planned while that direction holds.
+- **Phases 3 to 6 are content paths, not design**, and stay. Phase 3 is next at the owner's instruction: it turns reading the owner already does into the blog's deeper material.
+- **Phase 5 meets Research OS's capture step.** Both start from what the owner found while working or reading. When Phase 5 is designed, it uses that capture path instead of a second one.
 
 ## Not decided here
 
