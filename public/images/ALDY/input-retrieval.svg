@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" role="img">
+<rect width="880" height="360" fill="#ffffff"/>
+<text x="32.0" y="34.0" font-size="17" text-anchor="start" font-weight="700" fill="#191919">문제를 가장 잘 찾아 주는 입력은 코드가 아니라 풀이 설명이다</text>
+<text x="32.0" y="344.0" font-size="12" text-anchor="start" font-weight="400" fill="#666666">MRR(정답 문제 순위의 역수 평균). 공개 풀이 글, Codeforces 52개·AtCoder 71개. Qwen3-Embedding-0.6B.</text>
+<rect x="32" y="54" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="50.0" y="64.0" font-size="12.5" text-anchor="start" font-weight="400" fill="#666666">Codeforces</text>
+<rect x="141.0" y="54" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="159.0" y="64.0" font-size="12.5" text-anchor="start" font-weight="400" fill="#666666">AtCoder</text>
+<line x1="90.0" y1="296.0" x2="820.0" y2="296.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="80.0" y="300.0" font-size="12" text-anchor="end" font-weight="400" fill="#666666">0.0</text>
+<line x1="90.0" y1="243.5" x2="820.0" y2="243.5" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="80.0" y="247.5" font-size="12" text-anchor="end" font-weight="400" fill="#666666">0.2</text>
+<line x1="90.0" y1="191.0" x2="820.0" y2="191.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="80.0" y="195.0" font-size="12" text-anchor="end" font-weight="400" fill="#666666">0.4</text>
+<line x1="90.0" y1="138.5" x2="820.0" y2="138.5" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="80.0" y="142.5" font-size="12" text-anchor="end" font-weight="400" fill="#666666">0.6</text>
+<line x1="90.0" y1="86.0" x2="820.0" y2="86.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="80.0" y="90.0" font-size="12" text-anchor="end" font-weight="400" fill="#666666">0.8</text>
+<path d="M189.0,296.0 V261.9 Q189.0,257.9 193.0,257.9 H209.0 Q213.0,257.9 213.0,261.9 V296.0 Z" fill="#257de0"/>
+<path d="M217.0,296.0 V217.1 Q217.0,213.1 221.0,213.1 H237.0 Q241.0,213.1 241.0,217.1 V296.0 Z" fill="#f47230"/>
+<text x="201.0" y="250.9" font-size="12" text-anchor="middle" font-weight="400" fill="#191919">0.145</text>
+<text x="229.0" y="206.1" font-size="12" text-anchor="middle" font-weight="400" fill="#191919">0.316</text>
+<text x="215.0" y="316.0" font-size="13" text-anchor="middle" font-weight="400" fill="#191919">코드</text>
+<path d="M429.0,296.0 V201.6 Q429.0,197.6 433.0,197.6 H449.0 Q453.0,197.6 453.0,201.6 V296.0 Z" fill="#257de0"/>
+<path d="M457.0,296.0 V117.6 Q457.0,113.6 461.0,113.6 H477.0 Q481.0,113.6 481.0,117.6 V296.0 Z" fill="#f47230"/>
+<text x="441.0" y="190.6" font-size="12" text-anchor="middle" font-weight="400" fill="#191919">0.375</text>
+<text x="469.0" y="106.6" font-size="12" text-anchor="middle" font-weight="400" fill="#191919">0.695</text>
+<text x="455.0" y="316.0" font-size="13" text-anchor="middle" font-weight="400" fill="#191919">풀이 설명</text>
+<path d="M669.0,296.0 V224.9 Q669.0,220.9 673.0,220.9 H689.0 Q693.0,220.9 693.0,224.9 V296.0 Z" fill="#257de0"/>
+<path d="M697.0,296.0 V136.5 Q697.0,132.5 701.0,132.5 H717.0 Q721.0,132.5 721.0,136.5 V296.0 Z" fill="#f47230"/>
+<text x="681.0" y="213.9" font-size="12" text-anchor="middle" font-weight="400" fill="#191919">0.286</text>
+<text x="709.0" y="125.5" font-size="12" text-anchor="middle" font-weight="400" fill="#191919">0.623</text>
+<text x="695.0" y="316.0" font-size="13" text-anchor="middle" font-weight="400" fill="#191919">풀이 설명 + 코드</text>
+<line x1="90.0" y1="296.0" x2="820.0" y2="296.0" stroke="#b5b5b5" stroke-width="1" stroke-linecap="round"/>
+</svg>
