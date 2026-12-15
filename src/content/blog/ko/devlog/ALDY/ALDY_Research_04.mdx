@@ -1,0 +1,180 @@
+---
+draft: true
+title: 'ALDY 연구 기록 04: 임베딩 모델 고르기'
+description: '공개 벤치마크 순위 대신 ALDY의 과제 세 개로 임베딩 모델 일곱 개를 비교했다. 첫 비교에서 찾은 결함 네 개와, 성능이 아니라 라이선스로 갈린 선택을 기록한다.'
+pubDate: '2026-12-14'
+tags: ['ALDY', '임베딩 모델', '벤치마크', '다중 비교', '라이선스']
+category: 'algo_bot'
+series: 'ALDY 연구 기록'
+seriesOrder: 4
+editorial:
+  motif: layers
+  references:
+    - title: 'Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models'
+      url: https://arxiv.org/abs/2506.05176
+      relation: 선택한 모델
+      description: Apache 2.0으로 공개된 0.6B 임베딩 모델. 코드에서 문제를 찾는 과제에서 가장 좋았다.
+    - title: 'EmbeddingGemma: Powerful and Lightweight Text Representations'
+      url: https://arxiv.org/abs/2509.20354
+      relation: 비교 대상
+      description: 308M 모델. 일본어와 영어를 잇는 과제에서는 가장 좋았지만 이용 약관 때문에 택하지 않았다.
+    - title: 'A Simple Sequentially Rejective Multiple Test Procedure'
+      url: https://www.jstor.org/stable/4615733
+      relation: 통계 방법
+      description: 여러 비교를 한꺼번에 할 때 쓰는 Holm 보정의 원 논문.
+---
+
+임베딩 모델을 고를 때 가장 쉬운 방법은 공개 벤치마크 순위를 보는 것이다. 그런데 2회에서 본 것처럼, 모델은 자기가 학습한 과제에서 좋다. 번역 쌍 찾기에서 가장 좋았던 모델이 이웃 일관성에서는 2위였다.
+
+그래서 ALDY가 실제로 하는 일에 가까운 과제 세 개를 만들어 직접 쟀다. 이 글은 그 비교와, 첫 비교가 왜 폐기됐는지에 대한 기록이다.
+
+**이것은 추론만 한 비교다.** 모델을 학습시키지 않았다. 추천의 품질이나 학습 효과에 대한 증거도 아니다.
+
+## 과제 세 개
+
+정답은 모두 자료 자체에서 나온다. 사람이 관련성을 판단한 라벨은 없다.
+
+| 과제 | 질의 → 대상 | 크기 | 지표 |
+|---|---|---|---|
+| T1 일본어 → 영어 | AtCoder 지문의 일본어판으로 같은 문제의 영어판을 찾는다 | 6,004쌍 | R@1, MRR |
+| T2 코드 → 문제 | 정답 처리된 Codeforces 코드로 그 코드가 푸는 문제를 찾는다 | 질의 2,000개, 문제 9,936개 | R@1, R@10, MRR |
+| T3 지문 → 태그 | 지문 임베딩의 이웃 10개가 가진 공식 태그로 투표한다 | 9,636문제 | P@1, R@3 |
+
+지표의 정의는 다음과 같다. $\mathrm{rank}_q$는 질의 $q$의 정답이 놓인 순위다.
+
+$$
+\mathrm{R@}k=\frac{1}{\lvert Q\rvert}\sum_{q\in Q}\mathbf{1}[\mathrm{rank}_q\le k],\qquad
+\mathrm{MRR}=\frac{1}{\lvert Q\rvert}\sum_{q\in Q}\frac{1}{\mathrm{rank}_q}
+$$
+
+모델마다 자기 모델 카드가 정한 지시문과 풀링 방식을 그대로 썼다. 정밀도는 fp32, 길이는 512토큰과 모델 한도(최대 2,048) 두 가지로 쟀다.
+
+## 결과
+
+<WideFigure src="/images/ALDY/encoder-tasks.svg" alt="일곱 모델의 세 과제 점수. T1에서는 EmbeddingGemma가 0.936으로 가장 높고, T2에서는 Qwen3가 0.260, EmbeddingGemma가 0.149이고 나머지는 0.02 근처다. T3은 0.50에서 0.61 사이다." caption="T2에서 두 모델만 무작위 수준을 벗어난다." />
+
+| 모델 | 라이선스 | 매개변수 | T1 R@1 | T2 R@10 | T2 MRR | T3 P@1 |
+|---|---|---|---|---|---|---|
+| EmbeddingGemma-300m | Gemma 이용 약관 | 308M | **0.936** | 0.149 | 0.083 | 0.587 |
+| **Qwen3-Embedding-0.6B** | Apache-2.0 | 596M | 0.748 | **0.260** | **0.155** | **0.609** |
+| bge-m3 (dense) | MIT | 568M | 0.835 | 0.015 | 0.008 | 0.505 |
+| gte-multilingual-base | Apache-2.0 | 305M | 0.745 | 0.017 | 0.008 | 0.522 |
+| multilingual-e5-base | MIT | 278M | 0.664 | 0.023 | 0.013 | 0.526 |
+| multilingual-e5-small | MIT | 118M | 0.456 | 0.009 | 0.005 | 0.515 |
+| all-MiniLM-L6-v2 (영어 기준선) | Apache-2.0 | 23M | 0.025 | 0.013 | 0.008 | 0.503 |
+
+읽은 것은 세 가지다.
+
+- **T2는 두 모델만 할 수 있다.** 코드에서 문제를 찾는 과제에서 Qwen3와 EmbeddingGemma를 뺀 나머지는 길이를 늘리든 코드를 정리하든 0.02 근처에 머문다. 문제 9,936개 중 10개를 아무렇게나 고르면 $10/9{,}936=0.001$이므로 무작위보다는 높지만, 쓸 수 있는 수준은 아니다.
+- **T3은 모델 차이가 작다.** 가장 좋은 모델이 0.609, 영어만 아는 23M 모델이 0.503이다. 늘 `math`라고만 답해도 0.31이다.
+- **T1은 EmbeddingGemma가 앞선다.** 0.936 대 0.748이다.
+
+## 차이가 우연이 아닌지
+
+### 짝을 지어 다시 뽑는다
+
+두 모델을 같은 질의로 채점했으므로 차이의 불확실성은 짝을 지어 계산해야 한다. 질의 번호를 복원 추출하고, 뽑힌 질의에서 두 모델의 점수 차이를 계산한다. 이것을 2,000번 반복한다.
+
+짝을 짓는 이유는 분산 식에 있다.
+
+$$
+\mathrm{Var}(\hat A-\hat B)=\mathrm{Var}(\hat A)+\mathrm{Var}(\hat B)-2\,\mathrm{Cov}(\hat A,\hat B)
+$$
+
+쉬운 질의는 두 모델 모두 맞히고 어려운 질의는 둘 다 틀린다. 그래서 공분산이 양수이고, 짝을 지으면 차이의 분산이 줄어든다. 두 모델의 구간을 따로 구해서 겹치는지 보는 방식은 이 항을 버리므로 차이를 놓친다.
+
+### 여러 번 비교하면 기준을 올린다
+
+EmbeddingGemma를 기준으로 나머지 여섯 모델을 여러 지표에서 비교했다. 비교 횟수가 늘면 우연히 유의해 보이는 것도 늘어난다. 유의수준 $\alpha$로 $m$번 독립 비교를 하면, 실제로는 차이가 하나도 없어도 하나 이상이 유의하게 나올 확률은
+
+$$
+1-(1-\alpha)^m
+$$
+
+이다. 예를 들어 $\alpha=0.05$로 18번 비교하면 $1-0.95^{18}=0.60$이다.
+
+Holm 보정은 p값을 작은 것부터 $p_{(1)}\le p_{(2)}\le\dots\le p_{(m)}$으로 놓고, $i$번째를 점점 느슨해지는 기준과 비교한다.
+
+$$
+p_{(i)}\le\frac{\alpha}{m-i+1}
+$$
+
+처음으로 이 조건을 만족하지 못하는 곳에서 멈추고, 그 앞까지만 기각한다. 가장 작은 p값에는 Bonferroni와 같은 기준 $\alpha/m$을 쓰고, 뒤로 갈수록 기준이 느슨해진다. 그래서 Bonferroni보다 덜 보수적이면서, 하나라도 잘못 기각할 확률은 여전히 $\alpha$ 아래로 유지된다.
+
+표의 차이는 모두 Holm 보정 뒤 $p$가 0.001보다 작았다.
+
+## 첫 비교는 폐기했다
+
+위의 표는 두 번째 비교다. 첫 비교는 검토에서 결함 네 개가 나와서 버렸다. 결함을 적어 두는 이유는, 네 개 모두 "결과가 그럴듯해서" 지나치기 쉬운 종류였기 때문이다.
+
+**1. 코드 질의의 37%가 512토큰 안에서 `main`에 닿지 못했다.** 파일 앞부분의 주석, 전처리문, `using`, `typedef`가 토큰을 다 썼다. 모델은 풀이가 아니라 템플릿을 읽고 있었다. 코드를 정리하고 2,048토큰까지 허용하자 Qwen3의 T2 R@10이 0.183에서 0.260으로 올랐다.
+
+**2. T3에서 지시문을 모델 카드대로 쓰지 않았다.** 대칭 과제(지문끼리 비교)인데 질의용 지시문을 한쪽에만 붙였다.
+
+**3. T1에서 수식 토큰이 새고 있었다.** 일본어 지문과 영어 지문은 같은 변수명과 같은 TeX 수식을 공유한다. 수식을 가리지 않으면 쓸 만한 모델은 모두 0.98–0.997이 나온다. 모델이 일본어를 이해해서가 아니라 `N`, `A_i`, `10^9` 같은 토큰이 겹쳐서다. 수식을 가리자 0.456–0.936으로 벌어졌다.
+
+**4. 부트스트랩 구간을 짝짓지 않고 계산했다.** 위에서 설명한 공분산 항을 버리고 있었다.
+
+세 번째 결함이 가장 중요하다. **0.99라는 숫자는 과제가 쉽다는 뜻이지 모델이 좋다는 뜻이 아니었다.** 과제를 만들 때는 "이 정답을 뜻을 모르고도 맞힐 수 있는 길이 있는가"를 먼저 물어야 한다. 3회에서 풀이 글의 링크와 문제 번호를 지운 것도 같은 이유다.
+
+## 선택은 성능이 아니라 라이선스로 갈렸다
+
+| | Qwen3-Embedding-0.6B | EmbeddingGemma-300m |
+|---|---|---|
+| T2 코드 → 문제 R@10 | **0.260** | 0.149 |
+| T3 지문 → 태그 P@1 | **0.609** | 0.587 |
+| T1 일본어 → 영어 R@1 | 0.748 | **0.936** |
+| 라이선스 | Apache-2.0 | Gemma 이용 약관 |
+
+Qwen3는 ALDY에 더 중요한 두 과제(코드와 태그)에서 앞선다. EmbeddingGemma는 일본어를 잇는 과제에서만 앞선다.
+
+ALDY는 Apache-2.0으로 배포하는 앱이다. Apache-2.0 모델은 조건이 앱과 같다. 별도의 이용 약관이 붙은 모델을 앱에 넣으려면 그 약관을 따로 검토하고 계속 지켜야 한다. T1의 차이가 그 부담을 질 만큼 크지 않다고 판단했다.
+
+**결정: Qwen3-Embedding-0.6B를 후보 모델로 둔다.** 미세 조정 없이 그대로 쓴다.
+
+3회에서 본 것처럼 제품의 개념 제안은 결국 키워드 규칙이 됐고, 이 모델은 지금 제품에 들어 있지 않다. 이 비교는 모델이 필요해질 때 다시 처음부터 하지 않기 위한 기록이다.
+
+## 속도
+
+글 하나를 임베딩하는 시간이다(중앙값).
+
+| 모델 | GPU fp32 | CPU fp32 (메모 / 약 512토큰 코드) |
+|---|---|---|
+| Qwen3-Embedding-0.6B | 34 ms | 248 / 338 ms |
+| EmbeddingGemma-300m | 34 ms | 138 / 255 ms |
+| multilingual-e5-small | 8 ms | 26 / 37 ms |
+
+앱은 풀이를 저장할 때 질의 하나만 임베딩한다. 문제 쪽 벡터는 미리 계산해 둔다. 그래서 CPU로 충분하다. 다만 이 CPU는 공유 가상 CPU였다. 실제 노트북에서의 시간은 따로 재야 한다.
+
+## 논문 검증
+
+| 연구 | 이 글에서 쓴 주장 | 확인 |
+|---|---|---|
+| Zhang 외, "Qwen3 Embedding", arXiv 2506.05176 (2025) | 0.6B·4B·8B 모델, Apache 2.0, 0.6B는 1,024차원 | 초록 |
+| Vera 외, "EmbeddingGemma", arXiv 2509.20354 (2025) | Gemma 3에서 만든 308M 모델. MTEB 다국어 v2에서 전체 8위라고 저자가 보고 | 초록 |
+| Chen 외, "BGE M3-Embedding", arXiv 2402.03216 (2024) | 100개 넘는 언어, 최대 8,192토큰, dense·sparse·multi-vector 지원 | 초록 |
+| Wang 외, "Multilingual E5 Text Embeddings", arXiv 2402.05672 (2024) | 다국어 문장 쌍 10억 개로 대조 학습 | 초록 |
+| Holm, "A Simple Sequentially Rejective Multiple Test Procedure", *Scand. J. Statist.* 6(2), 1979, pp. 65–70 | p값을 순서대로 놓고 하나씩 기각하는 절차 | 초록 |
+| gte-multilingual-base, all-MiniLM-L6-v2 | 매개변수 수와 라이선스 | 모델 카드. 논문은 확인하지 않았다 |
+
+**읽고 남긴 판단.**
+
+- **벤치마크 순위와 이 과제의 순위가 다르다.** bge-m3는 다국어 검색 벤치마크에서 당시 최고 성능을 보고한 모델이고 T1에서도 2위(0.835)다. 그런데 T2에서는 0.015다. 논문이 다룬 과제에 "코드로 문제 찾기"가 없었을 뿐이다. 논문의 주장이 틀린 것이 아니라 범위가 다르다.
+- **EmbeddingGemma 논문은 500M 이하 모델 중 다국어 벤치마크 순위가 가장 높다고 보고한다.** T1에서도 308M 모델이 568M, 596M 모델을 앞섰다. 과제는 다르지만 방향은 같다.
+- **Qwen3 논문의 지시문 입력은 결과에 영향을 준다.** 첫 비교의 둘째 결함이 그것이다. 지시문을 모델 카드와 다르게 쓰면 다른 모델을 재는 것과 같다.
+- **Holm 절차의 가정.** Holm 보정은 검정들 사이의 의존 구조에 대한 가정 없이 성립한다. 같은 질의를 여러 모델이 공유하는 이 실험에 맞는 이유다.
+
+## 한계
+
+- **한국어 질의가 없다.** ALDY의 실제 입력은 한국어 메모와 코드다. 이 비교에는 일본어, 영어, 코드만 있다. 한국어 풀이 글로 잰 결과는 3회에 있다.
+- **모델이 평가 자료를 이미 봤을 수 있다.** Codeforces와 AtCoder의 지문은 공개되어 있고, 사전 학습 자료에 들어갔을 가능성이 높다. 통제할 방법이 없다. 모든 모델에 같은 조건이라는 점만 말할 수 있다.
+- **T2는 코드와 지문의 정렬을 잰다.** 추천이 좋은지를 재지 않는다.
+- **T3의 정답은 공식 태그다.** 태그가 붙지 않은 풀이 방법은 정답으로 인정되지 않는다.
+
+## 참고 문헌
+
+- Zhang, Y., et al. (2025). Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models. [arXiv:2506.05176](https://arxiv.org/abs/2506.05176)
+- Vera, H. S., et al. (2025). EmbeddingGemma: Powerful and Lightweight Text Representations. [arXiv:2509.20354](https://arxiv.org/abs/2509.20354)
+- Chen, J., Xiao, S., Zhang, P., et al. (2024). BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. [arXiv:2402.03216](https://arxiv.org/abs/2402.03216)
+- Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., & Wei, F. (2024). Multilingual E5 Text Embeddings: A Technical Report. [arXiv:2402.05672](https://arxiv.org/abs/2402.05672)
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70. [jstor.org/stable/4615733](https://www.jstor.org/stable/4615733)

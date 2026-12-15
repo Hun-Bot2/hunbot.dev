@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 366" width="880" height="366" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" role="img">
+<rect width="880" height="366" fill="#ffffff"/>
+<text x="32.0" y="34.0" font-size="17" text-anchor="start" font-weight="700" fill="#191919">코드에서 문제를 찾는 과제는 두 모델만 할 수 있었다</text>
+<text x="32.0" y="350.0" font-size="12" text-anchor="start" font-weight="400" fill="#666666">T1: 수식을 가린 일본어→영어 6,004쌍. T2: 정답 코드→문제 2,000개. T3: 지문 이웃으로 태그 맞히기 9,636개(점선: 늘 math로 답함).</text>
+<text x="232.0" y="68.0" font-size="12.5" text-anchor="start" font-weight="400" fill="#666666">T1 일본어→영어 R@1</text>
+<line x1="232.0" y1="78.0" x2="232.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="232.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.0</text>
+<line x1="307.0" y1="78.0" x2="307.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="307.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.5</text>
+<line x1="382.0" y1="78.0" x2="382.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="382.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">1.0</text>
+<path d="M232.0,86.0 H368.4 Q372.4,86.0 372.4,90.0 V98.0 Q372.4,102.0 368.4,102.0 H232.0 Z" fill="#257de0"/>
+<text x="377.4" y="99.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.936</text>
+<path d="M232.0,117.0 H340.2 Q344.2,117.0 344.2,121.0 V129.0 Q344.2,133.0 340.2,133.0 H232.0 Z" fill="#257de0"/>
+<text x="349.2" y="130.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.748</text>
+<path d="M232.0,148.0 H353.2 Q357.2,148.0 357.2,152.0 V160.0 Q357.2,164.0 353.2,164.0 H232.0 Z" fill="#257de0"/>
+<text x="362.2" y="161.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.835</text>
+<path d="M232.0,179.0 H339.8 Q343.8,179.0 343.8,183.0 V191.0 Q343.8,195.0 339.8,195.0 H232.0 Z" fill="#257de0"/>
+<text x="348.8" y="192.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.745</text>
+<path d="M232.0,210.0 H327.6 Q331.6,210.0 331.6,214.0 V222.0 Q331.6,226.0 327.6,226.0 H232.0 Z" fill="#257de0"/>
+<text x="336.6" y="223.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.664</text>
+<path d="M232.0,241.0 H296.4 Q300.4,241.0 300.4,245.0 V253.0 Q300.4,257.0 296.4,257.0 H232.0 Z" fill="#257de0"/>
+<text x="305.4" y="254.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.456</text>
+<path d="M232.0,272.0 H233.9 Q235.8,272.0 235.8,273.9 V286.1 Q235.8,288.0 233.9,288.0 H232.0 Z" fill="#257de0"/>
+<text x="240.8" y="285.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.025</text>
+<line x1="232.0" y1="78.0" x2="232.0" y2="304.0" stroke="#b5b5b5" stroke-width="1" stroke-linecap="round"/>
+<text x="446.0" y="68.0" font-size="12.5" text-anchor="start" font-weight="400" fill="#666666">T2 코드→문제 R@10</text>
+<line x1="446.0" y1="78.0" x2="446.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="446.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.00</text>
+<line x1="521.0" y1="78.0" x2="521.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="521.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.15</text>
+<line x1="596.0" y1="78.0" x2="596.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="596.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.30</text>
+<path d="M446.0,86.0 H516.5 Q520.5,86.0 520.5,90.0 V98.0 Q520.5,102.0 516.5,102.0 H446.0 Z" fill="#257de0"/>
+<text x="525.5" y="99.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.149</text>
+<path d="M446.0,117.0 H572.0 Q576.0,117.0 576.0,121.0 V129.0 Q576.0,133.0 572.0,133.0 H446.0 Z" fill="#257de0"/>
+<text x="581.0" y="130.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.260</text>
+<path d="M446.0,148.0 H449.8 Q453.5,148.0 453.5,151.8 V160.2 Q453.5,164.0 449.8,164.0 H446.0 Z" fill="#257de0"/>
+<text x="458.5" y="161.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.015</text>
+<path d="M446.0,179.0 H450.5 Q454.5,179.0 454.5,183.0 V191.0 Q454.5,195.0 450.5,195.0 H446.0 Z" fill="#257de0"/>
+<text x="459.5" y="192.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.017</text>
+<path d="M446.0,210.0 H453.5 Q457.5,210.0 457.5,214.0 V222.0 Q457.5,226.0 453.5,226.0 H446.0 Z" fill="#257de0"/>
+<text x="462.5" y="223.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.023</text>
+<path d="M446.0,241.0 H448.2 Q450.5,241.0 450.5,243.2 V254.8 Q450.5,257.0 448.2,257.0 H446.0 Z" fill="#257de0"/>
+<text x="455.5" y="254.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.009</text>
+<path d="M446.0,272.0 H449.2 Q452.5,272.0 452.5,275.2 V284.8 Q452.5,288.0 449.2,288.0 H446.0 Z" fill="#257de0"/>
+<text x="457.5" y="285.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.013</text>
+<line x1="446.0" y1="78.0" x2="446.0" y2="304.0" stroke="#b5b5b5" stroke-width="1" stroke-linecap="round"/>
+<text x="660.0" y="68.0" font-size="12.5" text-anchor="start" font-weight="400" fill="#666666">T3 지문→태그 P@1 (점선 0.31)</text>
+<line x1="660.0" y1="78.0" x2="660.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="660.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.00</text>
+<line x1="735.0" y1="78.0" x2="735.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="735.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.35</text>
+<line x1="810.0" y1="78.0" x2="810.0" y2="304.0" stroke="#e8e8e8" stroke-width="1" stroke-linecap="round"/>
+<text x="810.0" y="320.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">0.70</text>
+<line x1="726.4" y1="78.0" x2="726.4" y2="304.0" stroke="#666666" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<path d="M660.0,86.0 H781.8 Q785.8,86.0 785.8,90.0 V98.0 Q785.8,102.0 781.8,102.0 H660.0 Z" fill="#257de0"/>
+<text x="790.8" y="99.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.587</text>
+<path d="M660.0,117.0 H786.5 Q790.5,117.0 790.5,121.0 V129.0 Q790.5,133.0 786.5,133.0 H660.0 Z" fill="#257de0"/>
+<text x="795.5" y="130.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.609</text>
+<path d="M660.0,148.0 H764.2 Q768.2,148.0 768.2,152.0 V160.0 Q768.2,164.0 764.2,164.0 H660.0 Z" fill="#257de0"/>
+<text x="773.2" y="161.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.505</text>
+<path d="M660.0,179.0 H767.9 Q771.9,179.0 771.9,183.0 V191.0 Q771.9,195.0 767.9,195.0 H660.0 Z" fill="#257de0"/>
+<text x="776.9" y="192.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.522</text>
+<path d="M660.0,210.0 H768.7 Q772.7,210.0 772.7,214.0 V222.0 Q772.7,226.0 768.7,226.0 H660.0 Z" fill="#257de0"/>
+<text x="777.7" y="223.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.526</text>
+<path d="M660.0,241.0 H766.4 Q770.4,241.0 770.4,245.0 V253.0 Q770.4,257.0 766.4,257.0 H660.0 Z" fill="#257de0"/>
+<text x="775.4" y="254.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.515</text>
+<path d="M660.0,272.0 H763.8 Q767.8,272.0 767.8,276.0 V284.0 Q767.8,288.0 763.8,288.0 H660.0 Z" fill="#257de0"/>
+<text x="772.8" y="285.0" font-size="12" text-anchor="start" font-weight="400" fill="#191919">0.503</text>
+<line x1="660.0" y1="78.0" x2="660.0" y2="304.0" stroke="#b5b5b5" stroke-width="1" stroke-linecap="round"/>
+<text x="220.0" y="99.0" font-size="12.5" text-anchor="end" font-weight="400" fill="#191919">EmbeddingGemma-300m</text>
+<text x="220.0" y="130.0" font-size="12.5" text-anchor="end" font-weight="700" fill="#191919">Qwen3-Embedding-0.6B</text>
+<text x="220.0" y="161.0" font-size="12.5" text-anchor="end" font-weight="400" fill="#191919">bge-m3</text>
+<text x="220.0" y="192.0" font-size="12.5" text-anchor="end" font-weight="400" fill="#191919">gte-multilingual-base</text>
+<text x="220.0" y="223.0" font-size="12.5" text-anchor="end" font-weight="400" fill="#191919">multilingual-e5-base</text>
+<text x="220.0" y="254.0" font-size="12.5" text-anchor="end" font-weight="400" fill="#191919">multilingual-e5-small</text>
+<text x="220.0" y="285.0" font-size="12.5" text-anchor="end" font-weight="400" fill="#191919">all-MiniLM-L6-v2</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" role="img">
+<rect width="880" height="300" fill="#ffffff"/>
+<text x="32.0" y="34.0" font-size="17" text-anchor="start" font-weight="700" fill="#191919">미세 무작위화 실험의 한 결정</text>
+<text x="32.0" y="284.0" font-size="12" text-anchor="start" font-weight="400" fill="#666666">두 조건 모두 지금 엔진이 고를 수 있는 난이도 범위 안에 있다. 설계안이며 아직 실행하지 않았다.</text>
+<text x="110.0" y="150.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">하루 첫 추천</text>
+<text x="110.0" y="170.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">결정 시점</text>
+<text x="330.0" y="150.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">무작위 배정</text>
+<text x="330.0" y="170.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">확률 0.5씩, 확률을 기록</text>
+<text x="560.0" y="104.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">어려운 추천</text>
+<text x="560.0" y="124.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">해결 확률 0.2–0.4</text>
+<text x="560.0" y="196.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">표준 추천</text>
+<text x="560.0" y="216.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">해결 확률 약 0.7</text>
+<text x="780.0" y="150.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">7일 뒤 점검 문제</text>
+<text x="780.0" y="170.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">같은 개념, AI 없이, 공식 판정</text>
+<line x1="170.0" y1="146.0" x2="262.0" y2="146.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="262.0" y1="146.0" x2="253.7" y2="142.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="262.0" y1="146.0" x2="253.7" y2="149.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="398.0" y1="138.0" x2="492.0" y2="106.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="492.0" y1="106.0" x2="483.0" y2="105.4" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="492.0" y1="106.0" x2="485.3" y2="112.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="398.0" y1="154.0" x2="492.0" y2="190.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="492.0" y1="190.0" x2="485.5" y2="183.8" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="492.0" y1="190.0" x2="483.0" y2="190.3" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="632.0" y1="106.0" x2="706.0" y2="136.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="706.0" y1="136.0" x2="699.6" y2="129.6" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="706.0" y1="136.0" x2="697.0" y2="136.1" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="632.0" y1="190.0" x2="706.0" y2="158.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="706.0" y1="158.0" x2="697.0" y2="158.1" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="706.0" y1="158.0" x2="699.8" y2="164.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<text x="330.0" y="250.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">분석: 같은 사람 안에서 두 조건의 근접 결과를 비교한다 (로그 상대위험)</text>
+</svg>

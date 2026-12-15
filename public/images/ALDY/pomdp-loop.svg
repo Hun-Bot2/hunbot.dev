@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 356" width="880" height="356" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" role="img">
+<rect width="880" height="356" fill="#ffffff"/>
+<text x="32.0" y="34.0" font-size="17" text-anchor="start" font-weight="700" fill="#191919">추천을 부분 관측 순차 의사결정으로 본 구조</text>
+<text x="32.0" y="340.0" font-size="12" text-anchor="start" font-weight="400" fill="#666666">증명할 수 있는 것은 관측과 추정 쪽 성질이고, 전이(어떤 연습이 실력을 올리는가)는 실험으로만 정해진다.</text>
+<text x="130.0" y="110.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">잠재 상태 s</text>
+<text x="130.0" y="130.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">실력 θ, 연습 오프셋 δ</text>
+<text x="440.0" y="110.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">관측 o</text>
+<text x="440.0" y="130.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">성공, 공식 판정, 시간, 복습</text>
+<text x="750.0" y="110.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">믿음 b</text>
+<text x="750.0" y="130.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">기록이 주어졌을 때 상태의 분포</text>
+<text x="750.0" y="250.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">정책 π</text>
+<text x="750.0" y="270.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">믿음과 남은 기간으로 선택</text>
+<text x="440.0" y="250.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">행동 a</text>
+<text x="440.0" y="270.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">문제 x, 새 개념 또는 복습</text>
+<text x="130.0" y="250.0" font-size="15" text-anchor="middle" font-weight="700" fill="#191919">전이 T</text>
+<text x="130.0" y="270.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">연습 뒤 상태 변화</text>
+<line x1="215.0" y1="106.0" x2="365.0" y2="106.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="365.0" y1="106.0" x2="356.7" y2="102.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="365.0" y1="106.0" x2="356.7" y2="109.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<text x="290.0" y="97.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">관측 모형 O</text>
+<line x1="525.0" y1="106.0" x2="650.0" y2="106.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="650.0" y1="106.0" x2="641.7" y2="102.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="650.0" y1="106.0" x2="641.7" y2="109.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<text x="587.5" y="97.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">베이즈 갱신</text>
+<line x1="750.0" y1="142.0" x2="750.0" y2="222.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="750.0" y1="222.0" x2="753.5" y2="213.7" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="750.0" y1="222.0" x2="746.5" y2="213.7" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="690.0" y1="246.0" x2="520.0" y2="246.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="520.0" y1="246.0" x2="528.3" y2="249.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="520.0" y1="246.0" x2="528.3" y2="242.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="365.0" y1="246.0" x2="200.0" y2="246.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="200.0" y1="246.0" x2="208.3" y2="249.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="200.0" y1="246.0" x2="208.3" y2="242.5" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="130.0" y1="222.0" x2="130.0" y2="142.0" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="130.0" y1="142.0" x2="126.5" y2="150.3" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="130.0" y1="142.0" x2="133.5" y2="150.3" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/>
+<text x="766.0" y="186.0" font-size="12" text-anchor="start" font-weight="400" fill="#666666">목표: 종료 시점의</text>
+<text x="766.0" y="202.0" font-size="12" text-anchor="start" font-weight="400" fill="#666666">독립 해결 능력 J</text>
+<rect x="40" y="218" width="180" height="62" rx="8" fill="none" stroke="#f47230" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="130.0" y="298.0" font-size="12" text-anchor="middle" font-weight="400" fill="#666666">관찰 데이터로 식별되지 않은 부분</text>
+</svg>
