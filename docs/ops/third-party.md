@@ -38,9 +38,8 @@ not by a Vercel preview. The paragraphs below describe the earlier behaviour and
 cannot index it. This is a dashboard setting, not a property of the repository — if it is
 ever turned off, every branch push becomes a public URL.
 
-**A preview runs the serverless routes too.** `src/pages/api/views.ts` and
-`src/pages/api/feedback.ts` are `prerender = false`, so they exist in every deployment.
-Whether a preview reaches production's Redis depends only on how the Upstash variables are
+**A preview runs on-demand routes too.** At the time of this check, the view-count and anonymous
+feedback routes both ran on demand. Whether a preview reaches production's Redis depends on how the Upstash variables are
 scoped in the Vercel project, and "All Environments" is the dashboard default. Nothing in a
 request or response would reveal it, so `getDeploymentKeyNamespace()` in
 `src/utils/view-counter.ts` prefixes every Redis key with `VERCEL_ENV` unless it is
@@ -83,11 +82,9 @@ Do not add:
 - external upload widgets
 - auth, payment, or newsletter scripts
 
-## First-Party Endpoints
+## First-Party Endpoint
 
-No third-party vendor was added for anonymous feedback. `POST /api/feedback` is first-party and same-origin, already covered by `connect-src 'self'`, and reuses the Upstash Redis instance behind the view counter.
-
-Public discussion stays on Giscus, which requires a GitHub account. The anonymous channel is write-only and never rendered publicly; see the carve-out in [`../decisions/product-boundaries.md`](../decisions/product-boundaries.md).
+`/api/views` handles page views through Upstash Redis. The anonymous feedback endpoint was retired on 2026-12-04. See the [retirement record](../decisions/product-boundaries.md#anonymous-feedback-carve-out).
 
 ## Review Rules
 
@@ -95,7 +92,7 @@ Public discussion stays on Giscus, which requires a GitHub account. The anonymou
 - Do not weaken `object-src 'none'`, `base-uri 'self'`, or `frame-ancestors 'none'`.
 - Do not print secret values or environment contents.
 - Keep comments, analytics, and view counts optional from the user experience.
-- Update this file and `docs/csp-script-inventory.md` when adding or removing third-party scripts.
+- Update this file and [the CSP inventory](csp.md) when adding or removing third-party scripts.
 
 ## Future Review
 

@@ -36,6 +36,7 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ command, injectRoute }) => {
           if (command !== 'dev') return;
+          injectRoute({ pattern: '/__drafts/sources', entrypoint: './src/dev/draft-source-links.astro' });
           injectRoute({ pattern: '/__drafts/interaction-character', entrypoint: './src/dev/interaction-character.astro' });
           injectRoute({ pattern: '/__drafts/editorial', entrypoint: './src/dev/editorial-demo.astro' });
           injectRoute({ pattern: '/__drafts', entrypoint: './src/dev/draft-index.astro' });

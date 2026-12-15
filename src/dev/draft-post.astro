@@ -6,13 +6,14 @@ import '../styles/global.css';
 import '../styles/prose.css';
 import '../styles/editorial.css';
 import ReadingSidebar from '../components/editorial/ReadingSidebar.astro';
+import ThemeInit from '../components/ThemeInit.astro';
 
 // This entry point is only injected by astro dev.
 export const prerender = false;
 const post = readDraftSources().find(entry => entry.id === Astro.params.id);
 if (!post) return new Response(null, { status: 404 });
 const { Content } = await post.load();
-const { editorial, heroImage, series, seriesOrder } = post.data;
+const { editorial, heroImage, series } = post.data;
 const lang = post.locale;
 const usableSeries = series === 'series 이름' || series === 'series name' ? undefined : series;
 ---
@@ -20,6 +21,7 @@ const usableSeries = series === 'series 이름' || series === 'series name' ? un
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
+		<ThemeInit />
 		<meta name="robots" content="noindex, nofollow" />
 		<title>{post.title} · 초안 미리보기</title>
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
@@ -33,7 +35,7 @@ const usableSeries = series === 'series 이름' || series === 'series name' ? un
 			</header>
 			{heroImage && <figure class="editorial-cover"><img src={heroImage} alt={post.title} /></figure>}
 			<div class="article-main"><article class="prose"><Content /></article></div>
-			<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={post.id} series={usableSeries} seriesOrder={seriesOrder} lang={lang} />
+			<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={post.id} series={usableSeries} lang={lang} />
 		</main>
 	</body>
 </html>

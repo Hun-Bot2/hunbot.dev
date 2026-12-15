@@ -12,7 +12,6 @@ import GiscusComments from '../components/GiscusComments.astro';
 import Backlinks from '../components/Backlinks.astro';
 import LinkPreview from '../components/LinkPreview.astro';
 import type { Backlink } from '../utils/backlinks';
-import FeedbackBox from '../components/FeedbackBox.astro';
 import LanguageSuggestion from '../components/LanguageSuggestion.astro';
 import ViewCounter from '../components/ViewCounter.astro';
 import { SITE_TITLE, AUTHOR, AUTHOR_EMAIL, SOCIAL_LINKS } from '../consts';
@@ -53,7 +52,6 @@ const {
 	description,
 	editorial,
 	series,
-	seriesOrder,
 	pubDate,
 	updatedDate,
 	stage,
@@ -298,13 +296,11 @@ const schema = {
 					<Backlinks links={backlinks} lang={lang} />
 
 					<GiscusComments lang={lang} />
-					<FeedbackBox slug={slug} lang={lang} />
 				</div>
-				<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={postId} series={series} seriesOrder={seriesOrder} lang={lang} />
+				<ReadingSidebar relatedPosts={editorial?.relatedPosts} references={editorial?.references} selfId={postId} series={series} lang={lang} />
 			</article>
 		</main>
 		<LinkPreview />
-		<script type="module" src="/scripts/feedback-box.js"></script>
 		<script type="module" src="/scripts/language-suggest.js"></script>
 		<SiteFooter />
 	</body>

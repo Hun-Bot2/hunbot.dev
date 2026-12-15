@@ -55,7 +55,7 @@ See the [documentation index](docs/README.md) and the [blog writing guide](docs/
 
 ## Docs
 
-- [`CLAUDE.md`](CLAUDE.md): code map (routes, components, utilities, collections)
+- [Code map](docs/architecture/code-map.md): routes, components, utilities, and collections
 - [`docs/decisions/`](docs/decisions/): why the site is structured the way it is (site structure, creative direction, security)
 - [`docs/ops/`](docs/ops/): UI conventions, CSP, SEO, performance budget, third-party services
 - [`docs/features/`](docs/features/): Library, explainers, signals and weekly notes, search

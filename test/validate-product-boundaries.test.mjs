@@ -6,8 +6,7 @@
 // (each `assert.*` throws immediately) rather than error-collecting, so a
 // fixture reaching a check partway through the script must also satisfy
 // every assertion that runs before it: a matching package.json script entry,
-// exactly the two approved API routes, and a feedback route that itself
-// passes its own checks.
+// and the approved view-count API route.
 import test from 'node:test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

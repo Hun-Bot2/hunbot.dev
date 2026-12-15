@@ -26,7 +26,7 @@
 .editorial-surface .prose .editorial-compare blockquote { margin: 0; padding: 0; border: 0; }
 
 /* What follows the text keeps the text's width. */
-.editorial-grid .article-main > :is(.series-nav, .article-byline, .backlinks, .feedback-box, #comments),
+.editorial-grid .article-main > :is(.series-nav, .article-byline, .backlinks, #comments),
 .editorial-grid > .reading-sidebar {
 	max-width: var(--measure);
 }

@@ -4,7 +4,7 @@
   read as one identity: docs/decisions/design-language-d.md. Token names are
   unchanged from the Atelier redesign (docs/plans/2026-10-03-atelier-redesign.md §3.1).
 
-  Tokens switch on `html.dark`, which BaseHead sets before first paint. Do not
+  Tokens switch on `html.dark`, which ThemeInit sets before first paint. Do not
   key them on `body.dark-theme` / `body.light-theme`: those classes are only
   added on DOMContentLoaded, which would flash the wrong theme.
 

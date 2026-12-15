@@ -1,5 +1,6 @@
 ---
 import { readDraftSources } from './draft-sources';
+import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/tokens.css';
 import '../styles/global.css';
 const posts = readDraftSources().filter(({ data }) => data.draft || !data.title);
@@ -8,12 +9,14 @@ const posts = readDraftSources().filter(({ data }) => data.draft || !data.title)
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
+		<ThemeInit />
 		<meta name="robots" content="noindex, nofollow" />
 		<title>작성 중인 글</title>
 	</head>
 	<body>
 		<main>
 			<h1>작성 중인 글</h1>
+			<p><a href="/__drafts/sources/">논문·출처 링크 작성 →</a></p>
 			<p><a href="/__drafts/editorial/">Astra · 글 디자인 시안 →</a></p>
 			<p><a href="/__drafts/interaction-character/">캐릭터 인터랙션 시안 →</a></p>
 			<p>frontmatter 없는 Markdown/MDX도 여기서 미리 볼 수 있습니다. 공개하려면 frontmatter를 완성하고 draft를 해제하세요.</p>

@@ -14,6 +14,7 @@ import {
 } from '../consts';
 import { getLangFromUrl, defaultLang } from '../i18n/ui';
 import AnalyticsConsent from './AnalyticsConsent.astro';
+import ThemeInit from './ThemeInit.astro';
 
 interface Props {
 	title: string;
@@ -81,6 +82,7 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<ThemeInit />
 <link rel="icon" type="image/svg+xml" href="/HBo.svg" />
 <link rel="sitemap" href={new URL('sitemap-index.xml', siteOrigin).href} />
 <link
@@ -155,8 +157,6 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 <!-- 추가 SEO 최적화 -->
 <meta name="robots" content="index, follow" />
 <meta name="googlebot" content="index, follow" />
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
 <meta name="msapplication-TileColor" content="#b83d1d" />
 
 <!-- Structured Data for Website -->
@@ -221,8 +221,6 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 
 <!-- 전역 테마 관리 스크립트 (모든 페이지에서 작동) -->
 <script is:inline>
-	const THEME_STORAGE_KEY = 'neural-blog-theme';
-	const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 	let themeBtn = null;
 
 	function applyTheme(theme) {
@@ -234,9 +232,7 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 			body.classList.add(isDark ? 'dark-theme' : 'light-theme');
 		}
 
-		if (document.documentElement) {
-			document.documentElement.classList.toggle('dark', isDark);
-		}
+		applyDocumentTheme(theme);
 
 		if (themeBtn) {
 			themeBtn.setAttribute('data-theme', theme);
@@ -244,17 +240,10 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 		}
 	}
 
-	function resolveInitialTheme(saved) {
-		if (saved === 'dark' || saved === 'light') return saved;
-		return prefersDarkQuery.matches ? 'dark' : 'light';
-	}
-
 	document.addEventListener('DOMContentLoaded', () => {
 		try {
 			themeBtn = document.getElementById('themeToggleBtn');
-			const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-			const initialTheme = resolveInitialTheme(savedTheme);
-			applyTheme(initialTheme);
+			applyTheme(resolveInitialTheme());
 
 			if (themeBtn && !themeBtn.hasAttribute('data-listener-added')) {
 				themeBtn.setAttribute('data-listener-added', 'true');
@@ -348,29 +337,9 @@ const xDefaultHref = alternateLinks.find((link) => link.code === defaultLang)?.h
 				});
 			}
 
-			const mediaHandler = (event) => {
-				if (!localStorage.getItem(THEME_STORAGE_KEY)) {
-					applyTheme(event.matches ? 'dark' : 'light');
-				}
-			};
-
-			if (prefersDarkQuery.addEventListener) {
-				prefersDarkQuery.addEventListener('change', mediaHandler);
-			} else if (prefersDarkQuery.addListener) {
-				prefersDarkQuery.addListener(mediaHandler);
-			}
 		} catch (err) {
 			console.warn('Theme initialization error:', err);
 		}
 	});
 
-	(function() {
-		try {
-			const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-			const initialTheme = resolveInitialTheme(savedTheme);
-			document.documentElement.classList.toggle('dark', initialTheme === 'dark');
-		} catch (err) {
-			console.warn('Theme initialization pre-run error:', err);
-		}
-	})();
 </script>

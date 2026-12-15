@@ -2,6 +2,8 @@
 
 Public images live under `public/images/` and are served as static files. Keep this workflow simple unless a later image pipeline plan explicitly changes it.
 
+> **Closed (2026-12-11):** the 2026-11-24 proposal to move blog images to Cloudflare R2 is dropped from the roadmap ([`authoring-editor-and-media.md`](../decisions/authoring-editor-and-media.md)). Blog media stays in Git under `public/`.
+
 This guidance supports the static-first product direction in [`docs/decisions/discover-direction.md`](../decisions/discover-direction.md). It applies to blog images, Library illustrations, deck assets, and future media companion images that are intentionally published.
 
 ## Recommended Sizes

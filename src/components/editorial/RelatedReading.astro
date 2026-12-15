@@ -4,9 +4,11 @@ import ReadingGraph from './ReadingGraph.astro';
 export interface ReadingLink {
  title: string; url: string; description: string; relation: string;
  image?: string; motif?: CoverMotif; variant?: number;
+ chapter?: string; current?: boolean;
 }
-interface Props { links: ReadingLink[]; lang?: string; }
-const { links, lang = 'ko' } = Astro.props;
-const heading = lang === 'en' ? 'Connected reading' : lang === 'jp' ? '関連する記事' : '이어 읽기';
+interface Props { links: ReadingLink[]; lang?: string; series?: boolean; secondary?: boolean; }
+const { links, lang = 'ko', series = false, secondary = false } = Astro.props;
+const heading = lang === 'en' ? (secondary ? 'Related articles' : 'Connected reading')
+ : lang === 'jp' ? (series ? 'シリーズを読む' : '関連する記事') : (secondary ? '관련 글' : '이어 읽기');
 ---
-<ReadingGraph links={links} heading={heading} kind="internal" />
+<ReadingGraph links={links} heading={heading} kind="internal" pannable={series} />
